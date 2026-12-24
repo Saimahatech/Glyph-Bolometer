@@ -8,10 +8,12 @@ const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
 const startScreenEl = document.getElementById("start-screen");
 const startButtonEl = document.getElementById("start-button");
+const victoryScreenEl = document.getElementById("victory-screen");
+const replayButtonEl = document.getElementById("replay-button");
 const hudLevelEl = document.getElementById("hud-level");
 const hudPhaseEl = document.getElementById("hud-phase");
 
-const gameState = createInitialState();
+let gameState = createInitialState();
 let lastTimestamp = 0;
 
 function lerpAngle(current, target, factor) {
@@ -57,7 +59,10 @@ function updateSimulation(dt) {
 
   if (gameState.screen === SCREEN_MODES.PLAYING) {
     updateSensorAiming(dt);
-    updateBolometerSystem(gameState);
+    updateBolometerSystem(gameState, dt);
+    if (gameState.screen === SCREEN_MODES.VICTORY) {
+      victoryScreenEl.classList.remove("is-hidden");
+    }
   }
 
   const { logicalWidth, logicalHeight } = GAME_CONFIG;
@@ -99,7 +104,16 @@ function gameLoop(timestamp) {
   requestAnimationFrame(gameLoop);
 }
 
+function handleReplay() {
+  gameState = createInitialState();
+  startGame(gameState);
+  victoryScreenEl.classList.add("is-hidden");
+  setupInput(canvas, gameState);
+  syncHud();
+}
+
 startButtonEl.addEventListener("click", handleStart);
+replayButtonEl.addEventListener("click", handleReplay);
 window.addEventListener("keydown", (event) => {
   if (
     gameState.screen === SCREEN_MODES.START &&

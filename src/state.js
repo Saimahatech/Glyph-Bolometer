@@ -4,6 +4,7 @@ export const SCREEN_MODES = {
   START: "start",
   PLAYING: "playing",
   PAUSED: "paused",
+  VICTORY: "victory",
 };
 
 export function createInitialState() {
@@ -19,6 +20,11 @@ export function createInitialState() {
       targetReading: 100,
       stability: 1,
     },
+    windActive: false,
+    heatSources: [
+      { id: 1, x: 280, y: 290, radius: 34, mapped: false, progress: 0 },
+      { id: 2, x: 1000, y: 290, radius: 34, mapped: false, progress: 0 },
+    ],
     sensor: {
       x: GAME_CONFIG.logicalWidth * 0.5,
       y: GAME_CONFIG.logicalHeight * 0.72,

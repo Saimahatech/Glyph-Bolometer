@@ -87,6 +87,11 @@ body {
   border: 1px solid var(--border-stone);
 }
 
+.hud-objective {
+  color: var(--glyph-amber);
+  border-color: rgba(244, 162, 54, 0.35);
+}
+
 .canvas-stage {
   position: relative;
   width: 100%;

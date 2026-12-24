@@ -7,11 +7,13 @@ export function renderCourtScene(ctx, state) {
   drawCourtyardFloor(ctx, width, height, palette);
   drawMonolithPillars(ctx, width, height, palette, state.elapsedTime);
   drawCentralGlyphChannel(ctx, width, height, palette, state.elapsedTime);
+  drawHeatSources(ctx, state.heatSources, palette, state.elapsedTime);
   drawObeliskRails(ctx, state.rails, palette, state.elapsedTime);
   drawBolometerNodes(ctx, state.nodes, palette, state.elapsedTime);
   drawAimingBeam(ctx, state.sensor, palette, state.elapsedTime);
   drawRadiantSensor(ctx, state.sensor, palette);
   drawTargetingCursor(ctx, state, palette);
+  drawHeatDetectionMeter(ctx, state.bolometer.thermalReading, palette);
   drawConnectionFeedback(ctx, width, state.feedback, palette);
   drawAmbientParticles(ctx, state.environment.ambientParticles, palette);
   drawVignette(ctx, width, height);
@@ -243,6 +245,73 @@ function drawConnectionFeedback(ctx, width, feedback, palette) {
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(feedback.message, width * 0.5, boxY + boxH * 0.5);
+  ctx.restore();
+}
+
+function drawHeatSources(ctx, heatSources, palette, elapsedTime) {
+  const pulse = 0.5 + 0.5 * Math.sin(elapsedTime * 4);
+  for (const source of heatSources) {
+    if (source.progress <= 0) continue;
+
+    ctx.save();
+    const alpha = Math.min(1, source.progress);
+    const grad = ctx.createRadialGradient(
+      source.x,
+      source.y,
+      4,
+      source.x,
+      source.y,
+      source.radius + 12
+    );
+    grad.addColorStop(0, `rgba(244, 162, 54, ${0.75 * alpha})`);
+    grad.addColorStop(0.6, `rgba(235, 87, 87, ${0.35 * alpha})`);
+    grad.addColorStop(1, "rgba(235, 87, 87, 0)");
+
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(source.x, source.y, source.radius + 12, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (source.mapped) {
+      ctx.beginPath();
+      ctx.arc(source.x, source.y, source.radius + pulse * 4, 0, Math.PI * 2);
+      ctx.strokeStyle = palette.glyphAmber;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
+function drawHeatDetectionMeter(ctx, thermalReading, palette) {
+  const x = 28;
+  const y = 24;
+  const w = 210;
+  const h = 14;
+
+  ctx.save();
+  ctx.fillStyle = "rgba(20, 16, 13, 0.8)";
+  ctx.strokeStyle = "rgba(217, 185, 139, 0.35)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(x - 10, y - 10, w + 20, 48, 8);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = "#f5ead8";
+  ctx.font = "600 12px Segoe UI, sans-serif";
+  ctx.textAlign = "left";
+  ctx.fillText(`HEAT DETECTION: ${thermalReading}%`, x, y + 6);
+
+  ctx.fillStyle = "rgba(255, 255, 255, 0.1)";
+  ctx.fillRect(x, y + 14, w, h);
+
+  const fillW = (w * Math.max(0, Math.min(100, thermalReading))) / 100;
+  const grad = ctx.createLinearGradient(x, 0, x + w, 0);
+  grad.addColorStop(0, palette.glyphAmber);
+  grad.addColorStop(1, palette.glyphCyan);
+  ctx.fillStyle = grad;
+  ctx.fillRect(x, y + 14, fillW, h);
   ctx.restore();
 }
 

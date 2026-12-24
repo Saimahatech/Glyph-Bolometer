@@ -16,6 +16,7 @@
       <div class="hud-status">
         <span class="hud-pill" id="hud-level">Level 1 / 5</span>
         <span class="hud-pill" id="hud-phase">Phase 1 / 20</span>
+        <span class="hud-pill hud-objective" id="hud-objective">Objective: Connect nodes &amp; aim sensor to map heat sources</span>
       </div>
     </header>
 
@@ -40,6 +41,24 @@
             Enter Monolith Court
           </button>
           <p class="start-hint">Press <kbd>Enter</kbd> or <kbd>Space</kbd> to begin</p>
+        </div>
+      </div>
+
+      <div class="start-overlay is-hidden" id="victory-screen" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+        <div class="start-card">
+          <p class="start-eyebrow">MISSION COMPLETE — LEVEL 1</p>
+          <h2 class="start-title" id="victory-title">Sandstone Court Mapped</h2>
+          <p class="start-subtitle">
+            All hidden thermal sources have been detected and etched into the obelisk bolometer.
+          </p>
+          <div class="start-meta">
+            <span>Heat Detection: 100%</span>
+            <span aria-hidden="true">•</span>
+            <span>Desert Winds: Calm</span>
+          </div>
+          <button type="button" class="btn-start" id="replay-button">
+            Replay Level 1
+          </button>
         </div>
       </div>
     </section>

@@ -9,8 +9,8 @@ function closestPointOnSegment(px, py, x1, y1, x2, y2) {
   return { x: cx, y: cy, dist: Math.hypot(px - cx, py - cy) };
 }
 
-export function updateBolometerSystem(state) {
-  const { nodes, rails, drag } = state;
+export function updateBolometerSystem(state, dt = 0.016) {
+  const { nodes, rails, drag, heatSources } = state;
 
   // 1. Node-to-node collision separation
   if (nodes.length >= 2) {
@@ -94,14 +94,38 @@ export function updateBolometerSystem(state) {
     }
   }
 
-  if (hasInvalid) {
+  // 3. Map hidden heat sources when sensor aims at connected bolometer nodes
+  for (let i = 0; i < nodes.length; i += 1) {
+    const node = nodes[i];
+    const source = heatSources[i];
+    if (!source || source.mapped) continue;
+
+    if (node.aligned && node.connectionStatus === "valid") {
+      source.progress = Math.min(1, source.progress + dt * 0.85);
+      if (source.progress >= 1) {
+        source.mapped = true;
+      }
+    }
+  }
+
+  const totalProgress = heatSources.reduce((sum, s) => sum + s.progress, 0);
+  state.bolometer.thermalReading = Math.round((totalProgress / heatSources.length) * 100);
+  const allMapped = heatSources.every((s) => s.mapped);
+
+  if (allMapped) {
+    state.feedback = {
+      message: "MISSION COMPLETE: All hidden heat sources mapped!",
+      type: "valid",
+    };
+    state.screen = "victory";
+  } else if (hasInvalid) {
     state.feedback = {
       message: "INVALID: Identically charged nodes cannot occupy or touch the same rail!",
       type: "invalid",
     };
   } else if (validCount === nodes.length) {
     state.feedback = {
-      message: "VALID: Both radiant nodes etched and resonant on obelisk rails.",
+      message: "Aim the radiant sensor at both connected nodes to map hidden heat sources.",
       type: "valid",
     };
   } else if (validCount > 0) {
