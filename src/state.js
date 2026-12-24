@@ -19,6 +19,33 @@ export function createInitialState() {
       targetReading: 100,
       stability: 1,
     },
+    sensor: {
+      x: GAME_CONFIG.logicalWidth * 0.5,
+      y: GAME_CONFIG.logicalHeight * 0.72,
+      angle: -Math.PI * 0.5,
+      targetAngle: -Math.PI * 0.5,
+      rotationSpeed: 2.8,
+      beamLength: 520,
+      aimMode: "mouse",
+    },
+    input: {
+      mouse: {
+        x: GAME_CONFIG.logicalWidth * 0.5,
+        y: GAME_CONFIG.logicalHeight * 0.35,
+        active: false,
+      },
+      keys: {
+        left: false,
+        right: false,
+        up: false,
+        down: false,
+      },
+    },
+    nodes: [
+      { id: 1, x: 340, y: 270, radius: 18, aligned: false },
+      { id: 2, x: 640, y: 210, radius: 18, aligned: false },
+      { id: 3, x: 940, y: 270, radius: 18, aligned: false },
+    ],
     environment: {
       ambientParticles: createAmbientParticles(28),
     },

@@ -1,6 +1,7 @@
 import { GAME_CONFIG } from "./config.js";
 import { createInitialState, SCREEN_MODES, startGame } from "./state.js";
 import { renderCourtScene } from "./renderer.js";
+import { setupInput } from "./input.js";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -12,8 +13,50 @@ const hudPhaseEl = document.getElementById("hud-phase");
 const gameState = createInitialState();
 let lastTimestamp = 0;
 
+function lerpAngle(current, target, factor) {
+  const diff = Math.atan2(Math.sin(target - current), Math.cos(target - current));
+  return current + diff * Math.min(1, factor);
+}
+
+function updateSensorAiming(dt) {
+  const { sensor, input } = gameState;
+
+  if (sensor.aimMode === "mouse" && input.mouse.active) {
+    sensor.targetAngle = Math.atan2(
+      input.mouse.y - sensor.y,
+      input.mouse.x - sensor.x
+    );
+  } else if (sensor.aimMode === "keyboard") {
+    let rotateDir = 0;
+    if (input.keys.left || input.keys.up) rotateDir -= 1;
+    if (input.keys.right || input.keys.down) rotateDir += 1;
+    sensor.targetAngle += rotateDir * sensor.rotationSpeed * dt;
+  }
+
+  sensor.angle = lerpAngle(sensor.angle, sensor.targetAngle, 14 * dt);
+
+  // Check if aiming beam points toward any bolometer node
+  const dirX = Math.cos(sensor.angle);
+  const dirY = Math.sin(sensor.angle);
+  for (const node of gameState.nodes) {
+    const toNodeX = node.x - sensor.x;
+    const toNodeY = node.y - sensor.y;
+    const proj = toNodeX * dirX + toNodeY * dirY;
+    if (proj > 0 && proj <= sensor.beamLength) {
+      const perpDist = Math.abs(toNodeX * dirY - toNodeY * dirX);
+      node.aligned = perpDist <= node.radius;
+    } else {
+      node.aligned = false;
+    }
+  }
+}
+
 function updateSimulation(dt) {
   gameState.elapsedTime += dt;
+
+  if (gameState.screen === SCREEN_MODES.PLAYING) {
+    updateSensorAiming(dt);
+  }
 
   const { logicalWidth, logicalHeight } = GAME_CONFIG;
   for (const particle of gameState.environment.ambientParticles) {
@@ -65,5 +108,6 @@ window.addEventListener("keydown", (event) => {
   }
 });
 
+setupInput(canvas, gameState);
 syncHud();
 requestAnimationFrame(gameLoop);

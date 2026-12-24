@@ -7,6 +7,10 @@ export function renderCourtScene(ctx, state) {
   drawCourtyardFloor(ctx, width, height, palette);
   drawMonolithPillars(ctx, width, height, palette, state.elapsedTime);
   drawCentralGlyphChannel(ctx, width, height, palette, state.elapsedTime);
+  drawBolometerNodes(ctx, state.nodes, palette, state.elapsedTime);
+  drawAimingBeam(ctx, state.sensor, palette, state.elapsedTime);
+  drawRadiantSensor(ctx, state.sensor, palette);
+  drawTargetingCursor(ctx, state, palette);
   drawAmbientParticles(ctx, state.environment.ambientParticles, palette);
   drawVignette(ctx, width, height);
 }
@@ -132,4 +136,114 @@ function drawVignette(ctx, width, height) {
   vignette.addColorStop(1, "rgba(10, 7, 5, 0.62)");
   ctx.fillStyle = vignette;
   ctx.fillRect(0, 0, width, height);
+}
+
+function drawBolometerNodes(ctx, nodes, palette, elapsedTime) {
+  const pulse = 0.5 + 0.5 * Math.sin(elapsedTime * 3);
+  for (const node of nodes) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(node.x, node.y, node.radius + (node.aligned ? 4 : 0), 0, Math.PI * 2);
+    ctx.fillStyle = node.aligned
+      ? `rgba(89, 208, 198, ${0.28 + pulse * 0.2})`
+      : "rgba(36, 28, 22, 0.85)";
+    ctx.fill();
+    ctx.lineWidth = node.aligned ? 3 : 2;
+    ctx.strokeStyle = node.aligned ? palette.glyphCyan : palette.sandMid;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(node.x, node.y, 5, 0, Math.PI * 2);
+    ctx.fillStyle = node.aligned ? palette.glyphCyan : palette.glyphAmber;
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+function drawAimingBeam(ctx, sensor, palette, elapsedTime) {
+  const endX = sensor.x + Math.cos(sensor.angle) * sensor.beamLength;
+  const endY = sensor.y + Math.sin(sensor.angle) * sensor.beamLength;
+  const pulse = 0.75 + 0.25 * Math.sin(elapsedTime * 6);
+
+  const grad = ctx.createLinearGradient(sensor.x, sensor.y, endX, endY);
+  grad.addColorStop(0, `rgba(244, 162, 54, ${0.75 * pulse})`);
+  grad.addColorStop(0.6, `rgba(89, 208, 198, ${0.42 * pulse})`);
+  grad.addColorStop(1, "rgba(89, 208, 198, 0)");
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(sensor.x, sensor.y);
+  ctx.lineTo(endX, endY);
+  ctx.strokeStyle = grad;
+  ctx.lineWidth = 4;
+  ctx.lineCap = "round";
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawRadiantSensor(ctx, sensor, palette) {
+  ctx.save();
+  ctx.translate(sensor.x, sensor.y);
+
+  // Outer sensor ring
+  ctx.beginPath();
+  ctx.arc(0, 0, 26, 0, Math.PI * 2);
+  ctx.fillStyle = "#241c16";
+  ctx.fill();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = palette.sandLight;
+  ctx.stroke();
+
+  // Rotating emitter + direction indicator
+  ctx.rotate(sensor.angle);
+  ctx.beginPath();
+  ctx.moveTo(34, 0);
+  ctx.lineTo(14, -10);
+  ctx.lineTo(14, 10);
+  ctx.closePath();
+  ctx.fillStyle = palette.glyphAmber;
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(0, 0, 10, 0, Math.PI * 2);
+  ctx.fillStyle = palette.glyphCyan;
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function drawTargetingCursor(ctx, state, palette) {
+  const { sensor, input } = state;
+  const cursorX =
+    sensor.aimMode === "mouse" && input.mouse.active
+      ? input.mouse.x
+      : sensor.x + Math.cos(sensor.angle) * 240;
+  const cursorY =
+    sensor.aimMode === "mouse" && input.mouse.active
+      ? input.mouse.y
+      : sensor.y + Math.sin(sensor.angle) * 240;
+
+  ctx.save();
+  ctx.translate(cursorX, cursorY);
+  ctx.strokeStyle = palette.glyphCyan;
+  ctx.lineWidth = 1.8;
+
+  ctx.beginPath();
+  ctx.arc(0, 0, 12, 0, Math.PI * 2);
+  ctx.stroke();
+
+  const arm = 18;
+  const gap = 6;
+  ctx.beginPath();
+  ctx.moveTo(-arm, 0);
+  ctx.lineTo(-gap, 0);
+  ctx.moveTo(gap, 0);
+  ctx.lineTo(arm, 0);
+  ctx.moveTo(0, -arm);
+  ctx.lineTo(0, -gap);
+  ctx.moveTo(0, gap);
+  ctx.lineTo(0, arm);
+  ctx.stroke();
+
+  ctx.restore();
 }
