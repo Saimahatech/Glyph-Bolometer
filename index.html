@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G1499 Glyph Bolometer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="game-shell" aria-label="G1499 Glyph Bolometer Game">
+    <header class="game-hud" aria-live="polite">
+      <div class="hud-brand">
+        <span class="hud-code">G1499</span>
+        <span class="hud-title">Glyph Bolometer</span>
+      </div>
+      <div class="hud-status">
+        <span class="hud-pill" id="hud-level">Level 1 / 5</span>
+        <span class="hud-pill" id="hud-phase">Phase 1 / 20</span>
+      </div>
+    </header>
+
+    <section class="canvas-stage" aria-label="Monolith Court Viewport">
+      <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+      <div class="start-overlay" id="start-screen" role="dialog" aria-modal="true" aria-labelledby="game-title">
+        <div class="start-card">
+          <p class="start-eyebrow">ANCIENT SANDSTONE MONOLITH COURT</p>
+          <h1 class="start-title" id="game-title">G1499 Glyph Bolometer</h1>
+          <p class="start-subtitle">
+            Calibrate thermal-radiant glyph resonance across 5 monolith courts and 20 calibration phases.
+          </p>
+          <div class="start-meta">
+            <span>5 Levels</span>
+            <span aria-hidden="true">•</span>
+            <span>20 Phases</span>
+            <span aria-hidden="true">•</span>
+            <span>2D Simulation</span>
+          </div>
+          <button type="button" class="btn-start" id="start-button">
+            Enter Monolith Court
+          </button>
+          <p class="start-hint">Press <kbd>Enter</kbd> or <kbd>Space</kbd> to begin</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
