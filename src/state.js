@@ -42,10 +42,43 @@ export function createInitialState() {
       },
     },
     nodes: [
-      { id: 1, x: 340, y: 270, radius: 18, aligned: false },
-      { id: 2, x: 640, y: 210, radius: 18, aligned: false },
-      { id: 3, x: 940, y: 270, radius: 18, aligned: false },
+      {
+        id: 1,
+        label: "Solaris (+)",
+        charge: "positive",
+        x: 360,
+        y: 340,
+        radius: 22,
+        aligned: false,
+        railId: null,
+        connectionStatus: "idle", // "idle" | "valid" | "invalid"
+      },
+      {
+        id: 2,
+        label: "Aether (-)",
+        charge: "negative",
+        x: 920,
+        y: 340,
+        radius: 22,
+        aligned: false,
+        railId: null,
+        connectionStatus: "idle",
+      },
     ],
+    rails: [
+      { id: "rail-west", label: "West Obelisk Rail", x1: 280, y1: 190, x2: 280, y2: 390, status: "idle" },
+      { id: "rail-center", label: "Central Obelisk Rail", x1: 640, y1: 150, x2: 640, y2: 350, status: "idle" },
+      { id: "rail-east", label: "East Obelisk Rail", x1: 1000, y1: 190, x2: 1000, y2: 390, status: "idle" },
+    ],
+    drag: {
+      activeNodeId: null,
+      offsetX: 0,
+      offsetY: 0,
+    },
+    feedback: {
+      message: "Drag radiant nodes onto obelisk rails to etch connections.",
+      type: "info", // "info" | "valid" | "invalid"
+    },
     environment: {
       ambientParticles: createAmbientParticles(28),
     },

@@ -15,12 +15,44 @@ export function toLogicalCanvasCoords(canvas, clientX, clientY) {
 }
 
 export function setupInput(canvas, state) {
+  canvas.addEventListener("mousedown", (event) => {
+    if (state.screen !== SCREEN_MODES.PLAYING) return;
+    const pos = toLogicalCanvasCoords(canvas, event.clientX, event.clientY);
+
+    for (const node of state.nodes) {
+      const dx = pos.x - node.x;
+      const dy = pos.y - node.y;
+      if (Math.hypot(dx, dy) <= node.radius + 8) {
+        state.drag.activeNodeId = node.id;
+        state.drag.offsetX = dx;
+        state.drag.offsetY = dy;
+        node.railId = null;
+        node.connectionStatus = "idle";
+        break;
+      }
+    }
+  });
+
   canvas.addEventListener("mousemove", (event) => {
     const pos = toLogicalCanvasCoords(canvas, event.clientX, event.clientY);
     state.input.mouse.x = pos.x;
     state.input.mouse.y = pos.y;
     state.input.mouse.active = true;
     state.sensor.aimMode = "mouse";
+
+    if (state.drag.activeNodeId !== null) {
+      const node = state.nodes.find((n) => n.id === state.drag.activeNodeId);
+      if (node) {
+        node.x = Math.max(40, Math.min(GAME_CONFIG.logicalWidth - 40, pos.x - state.drag.offsetX));
+        node.y = Math.max(40, Math.min(GAME_CONFIG.logicalHeight - 40, pos.y - state.drag.offsetY));
+      }
+    }
+  });
+
+  window.addEventListener("mouseup", () => {
+    if (state.drag.activeNodeId !== null) {
+      state.drag.activeNodeId = null;
+    }
   });
 
   canvas.addEventListener("mouseleave", () => {

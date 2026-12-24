@@ -2,6 +2,7 @@ import { GAME_CONFIG } from "./config.js";
 import { createInitialState, SCREEN_MODES, startGame } from "./state.js";
 import { renderCourtScene } from "./renderer.js";
 import { setupInput } from "./input.js";
+import { updateBolometerSystem } from "./bolometer.js";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -56,6 +57,7 @@ function updateSimulation(dt) {
 
   if (gameState.screen === SCREEN_MODES.PLAYING) {
     updateSensorAiming(dt);
+    updateBolometerSystem(gameState);
   }
 
   const { logicalWidth, logicalHeight } = GAME_CONFIG;

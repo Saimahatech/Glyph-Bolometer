@@ -7,10 +7,12 @@ export function renderCourtScene(ctx, state) {
   drawCourtyardFloor(ctx, width, height, palette);
   drawMonolithPillars(ctx, width, height, palette, state.elapsedTime);
   drawCentralGlyphChannel(ctx, width, height, palette, state.elapsedTime);
+  drawObeliskRails(ctx, state.rails, palette, state.elapsedTime);
   drawBolometerNodes(ctx, state.nodes, palette, state.elapsedTime);
   drawAimingBeam(ctx, state.sensor, palette, state.elapsedTime);
   drawRadiantSensor(ctx, state.sensor, palette);
   drawTargetingCursor(ctx, state, palette);
+  drawConnectionFeedback(ctx, width, state.feedback, palette);
   drawAmbientParticles(ctx, state.environment.ambientParticles, palette);
   drawVignette(ctx, width, height);
 }
@@ -138,26 +140,110 @@ function drawVignette(ctx, width, height) {
   ctx.fillRect(0, 0, width, height);
 }
 
-function drawBolometerNodes(ctx, nodes, palette, elapsedTime) {
-  const pulse = 0.5 + 0.5 * Math.sin(elapsedTime * 3);
-  for (const node of nodes) {
+function drawObeliskRails(ctx, rails, palette, elapsedTime) {
+  const pulse = 0.55 + 0.45 * Math.sin(elapsedTime * 4);
+  for (const rail of rails) {
     ctx.save();
     ctx.beginPath();
-    ctx.arc(node.x, node.y, node.radius + (node.aligned ? 4 : 0), 0, Math.PI * 2);
-    ctx.fillStyle = node.aligned
-      ? `rgba(89, 208, 198, ${0.28 + pulse * 0.2})`
-      : "rgba(36, 28, 22, 0.85)";
-    ctx.fill();
-    ctx.lineWidth = node.aligned ? 3 : 2;
-    ctx.strokeStyle = node.aligned ? palette.glyphCyan : palette.sandMid;
+    ctx.moveTo(rail.x1, rail.y1);
+    ctx.lineTo(rail.x2, rail.y2);
+
+    if (rail.status === "valid") {
+      ctx.strokeStyle = `rgba(89, 208, 198, ${0.7 + pulse * 0.3})`;
+      ctx.lineWidth = 8;
+    } else if (rail.status === "invalid") {
+      ctx.setLineDash([10, 6]);
+      ctx.strokeStyle = `rgba(235, 87, 87, ${0.75 + pulse * 0.25})`;
+      ctx.lineWidth = 8;
+    } else {
+      ctx.strokeStyle = "rgba(217, 185, 139, 0.35)";
+      ctx.lineWidth = 6;
+    }
+    ctx.lineCap = "round";
     ctx.stroke();
 
+    // Rail end caps
+    ctx.setLineDash([]);
+    ctx.fillStyle = palette.sandLight;
     ctx.beginPath();
-    ctx.arc(node.x, node.y, 5, 0, Math.PI * 2);
-    ctx.fillStyle = node.aligned ? palette.glyphCyan : palette.glyphAmber;
+    ctx.arc(rail.x1, rail.y1, 5, 0, Math.PI * 2);
+    ctx.arc(rail.x2, rail.y2, 5, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
+}
+
+function drawBolometerNodes(ctx, nodes, palette, elapsedTime) {
+  const pulse = 0.5 + 0.5 * Math.sin(elapsedTime * 3);
+  for (const node of nodes) {
+    const isPositive = node.charge === "positive";
+    const baseColor = isPositive ? palette.glyphAmber : palette.glyphCyan;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(node.x, node.y, node.radius + (node.aligned ? 4 : 0), 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(28, 21, 16, 0.9)";
+    ctx.fill();
+
+    if (node.connectionStatus === "invalid") {
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = `rgba(235, 87, 87, ${0.7 + pulse * 0.3})`;
+    } else if (node.connectionStatus === "valid") {
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = baseColor;
+    } else {
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = node.aligned ? palette.sandLight : baseColor;
+    }
+    ctx.stroke();
+
+    // Charge symbol (+ or -)
+    ctx.fillStyle = baseColor;
+    ctx.font = "bold 16px Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(isPositive ? "+" : "−", node.x, node.y + 1);
+    ctx.restore();
+  }
+}
+
+function drawConnectionFeedback(ctx, width, feedback, palette) {
+  if (!feedback || !feedback.message) return;
+
+  const isInvalid = feedback.type === "invalid";
+  const isValid = feedback.type === "valid";
+  const bg = isInvalid
+    ? "rgba(120, 28, 28, 0.85)"
+    : isValid
+    ? "rgba(24, 78, 74, 0.85)"
+    : "rgba(28, 21, 16, 0.78)";
+  const border = isInvalid
+    ? "#eb5757"
+    : isValid
+    ? palette.glyphCyan
+    : "rgba(217, 185, 139, 0.35)";
+
+  ctx.save();
+  ctx.font = "600 14px Segoe UI, sans-serif";
+  const textWidth = ctx.measureText(feedback.message).width;
+  const boxW = textWidth + 36;
+  const boxH = 34;
+  const boxX = (width - boxW) * 0.5;
+  const boxY = 20;
+
+  ctx.fillStyle = bg;
+  ctx.strokeStyle = border;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(boxX, boxY, boxW, boxH, 8);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = "#f5ead8";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(feedback.message, width * 0.5, boxY + boxH * 0.5);
+  ctx.restore();
 }
 
 function drawAimingBeam(ctx, sensor, palette, elapsedTime) {
