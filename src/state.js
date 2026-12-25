@@ -184,7 +184,50 @@ export function loadLevel(state, levelNumber) {
   state.mission.score = 0;
   state.drag.activeNodeId = null;
 
-  if (levelNumber >= 4) {
+  if (levelNumber >= 5) {
+    state.mission.useTimer = true;
+    state.mission.timeRemaining = 150;
+    state.rails = [
+      { id: "nexus-nw", label: "NW Nexus Rail", x1: 160, y1: 150, x2: 300, y2: 290, targetX1: 160, targetY1: 150, targetX2: 300, targetY2: 290, altX1: 140, altY1: 220, altX2: 320, altY2: 220, switched: false, switchAnim: 0, status: "idle" },
+      { id: "nexus-ne", label: "NE Nexus Rail", x1: 1120, y1: 150, x2: 980, y2: 290, targetX1: 1120, targetY1: 150, targetX2: 980, targetY2: 290, altX1: 1140, altY1: 220, altX2: 960, altY2: 220, switched: false, switchAnim: 0, status: "idle" },
+      { id: "nexus-wm", label: "West Conduit", x1: 390, y1: 160, x2: 390, y2: 330, targetX1: 390, targetY1: 160, targetX2: 390, targetY2: 330, altX1: 330, altY1: 245, altX2: 450, altY2: 245, switched: false, switchAnim: 0, status: "idle" },
+      { id: "nexus-em", label: "East Conduit", x1: 890, y1: 160, x2: 890, y2: 330, targetX1: 890, targetY1: 160, targetX2: 890, targetY2: 330, altX1: 830, altY1: 245, altX2: 950, altY2: 245, switched: false, switchAnim: 0, status: "idle" },
+      { id: "nexus-core-l", label: "Core Left", x1: 560, y1: 130, x2: 560, y2: 310, targetX1: 560, targetY1: 130, targetX2: 560, targetY2: 310, altX1: 500, altY1: 210, altX2: 620, altY2: 210, switched: false, switchAnim: 0, status: "idle" },
+      { id: "nexus-core-r", label: "Core Right", x1: 720, y1: 130, x2: 720, y2: 310, targetX1: 720, targetY1: 130, targetX2: 720, targetY2: 310, altX1: 660, altY1: 210, altX2: 780, altY2: 210, switched: false, switchAnim: 0, status: "idle" },
+    ];
+    state.switches = [
+      { id: "sw-nx-nw", railId: "nexus-nw", x: 160, y: 125, radius: 14 },
+      { id: "sw-nx-ne", railId: "nexus-ne", x: 1120, y: 125, radius: 14 },
+      { id: "sw-nx-wm", railId: "nexus-wm", x: 390, y: 135, radius: 14 },
+      { id: "sw-nx-em", railId: "nexus-em", x: 890, y: 135, radius: 14 },
+      { id: "sw-nx-cl", railId: "nexus-core-l", x: 560, y: 105, radius: 14 },
+      { id: "sw-nx-cr", railId: "nexus-core-r", x: 720, y: 105, radius: 14 },
+    ];
+    state.nodes = [
+      { id: 1, label: "Solaris (+)", charge: "positive", x: 180, y: 420, radius: 22, aligned: false, railId: null, connectionStatus: "idle" },
+      { id: 2, label: "Aether (-)", charge: "negative", x: 1100, y: 420, radius: 22, aligned: false, railId: null, connectionStatus: "idle" },
+      { id: 3, label: "Zenith (◈)", charge: "neutral", x: 360, y: 430, radius: 22, aligned: false, railId: null, connectionStatus: "idle" },
+      { id: 4, label: "Pyre (✦)", charge: "radiant", x: 920, y: 430, radius: 22, aligned: false, railId: null, connectionStatus: "idle" },
+      { id: 5, label: "Umbra (◉)", charge: "void", x: 540, y: 440, radius: 22, aligned: false, railId: null, connectionStatus: "idle" },
+      { id: 6, label: "Nexus (❖)", charge: "nexus", x: 740, y: 440, radius: 22, aligned: false, railId: null, connectionStatus: "idle" },
+    ];
+    state.heatSources = [
+      { id: 1, x: 230, y: 220, radius: 28, intensity: 0.7, label: "LOW", mapped: false, progress: 0 },
+      { id: 2, x: 1050, y: 220, radius: 28, intensity: 0.85, label: "MOD", mapped: false, progress: 0 },
+      { id: 3, x: 390, y: 245, radius: 28, intensity: 1.0, label: "MOD", mapped: false, progress: 0 },
+      { id: 4, x: 890, y: 245, radius: 28, intensity: 1.15, label: "HIGH", mapped: false, progress: 0 },
+      { id: 5, x: 560, y: 180, radius: 30, intensity: 1.3, label: "HIGH", mapped: false, progress: 0 },
+      { id: 6, x: 720, y: 180, radius: 30, intensity: 1.5, label: "MAX", mapped: false, progress: 0 },
+    ];
+    state.obstacles = [
+      { x: 320, y: 310, w: 44, h: 76, baseX: 320, vx: 50, range: 55 },
+      { x: 916, y: 310, w: 44, h: 76, baseX: 916, vx: -50, range: 55 },
+    ];
+    state.feedback = {
+      message: "Grand Bolometer Nexus: Coordinate all 6 nodes across the final monolith nexus.",
+      type: "info",
+    };
+  } else if (levelNumber === 4) {
     state.windActive = true;
     state.wind.active = true;
     state.wind.direction = 1;

@@ -22,7 +22,7 @@ const LEVEL_NAMES = [
   "Echoing Chambers",
   "Sunken Obelisks",
   "Desert Wind Trials",
-  "Court 5",
+  "Grand Bolometer Nexus",
 ];
 
 export const LEVEL_DEFINITIONS = Array.from(

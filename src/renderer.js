@@ -3,7 +3,9 @@ import { GAME_CONFIG } from "./config.js";
 export function renderCourtScene(ctx, state) {
   const { logicalWidth: width, logicalHeight: height, palette } = GAME_CONFIG;
 
-  if (state.currentLevel >= 3) {
+  if (state.currentLevel >= 5) {
+    drawGrandNexusBackground(ctx, width, height, palette, state.elapsedTime);
+  } else if (state.currentLevel >= 3) {
     drawSunkenObelisksBackground(ctx, width, height, palette, state.elapsedTime);
   } else if (state.currentLevel === 2) {
     drawEchoingChambersBackground(ctx, width, height, palette, state.elapsedTime);
@@ -227,6 +229,7 @@ function drawBolometerNodes(ctx, nodes, selectedNodeId, palette, elapsedTime) {
     const isNegative = node.charge === "negative";
     const isNeutral = node.charge === "neutral";
     const isRadiant = node.charge === "radiant";
+    const isVoid = node.charge === "void";
     const baseColor = isPositive
       ? palette.glyphAmber
       : isNegative
@@ -235,8 +238,10 @@ function drawBolometerNodes(ctx, nodes, selectedNodeId, palette, elapsedTime) {
       ? "#c084fc"
       : isRadiant
       ? "#fb7185"
-      : "#34d399";
-    const symbol = isPositive ? "+" : isNegative ? "−" : isNeutral ? "◈" : isRadiant ? "✦" : "◉";
+      : isVoid
+      ? "#34d399"
+      : "#fde047";
+    const symbol = isPositive ? "+" : isNegative ? "−" : isNeutral ? "◈" : isRadiant ? "✦" : isVoid ? "◉" : "❖";
     const isSelected = node.id === selectedNodeId;
 
     ctx.save();
@@ -549,6 +554,36 @@ function drawEchoingChambersBackground(ctx, width, height, palette, elapsedTime)
   });
 
   // Lower sensor dais
+  drawCentralGlyphChannel(ctx, width, height, palette, elapsedTime);
+}
+
+function drawGrandNexusBackground(ctx, width, height, palette, elapsedTime) {
+  ctx.fillStyle = "#0e0a08";
+  ctx.fillRect(0, 0, width, height);
+
+  const pulse = 0.5 + 0.5 * Math.sin(elapsedTime * 2.5);
+
+  // Interconnected grand chambers
+  ctx.fillStyle = "#19120d";
+  ctx.fillRect(70, 90, width - 140, 340);
+  ctx.strokeStyle = "rgba(217, 185, 139, 0.28)";
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(70, 90, width - 140, 340);
+
+  // Glowing nexus rings
+  ctx.save();
+  ctx.translate(width * 0.5, 220);
+  ctx.rotate(elapsedTime * 0.2);
+  ctx.strokeStyle = `rgba(253, 224, 71, ${0.18 + pulse * 0.18})`;
+  ctx.lineWidth = 3;
+  ctx.setLineDash([14, 10]);
+  ctx.beginPath();
+  ctx.arc(0, 0, 170, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  // Central bolometer control station dais
   drawCentralGlyphChannel(ctx, width, height, palette, elapsedTime);
 }
 

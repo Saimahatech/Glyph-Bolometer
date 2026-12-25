@@ -113,7 +113,7 @@ export function setupInput(canvas, state) {
       event.preventDefault();
       state.input.keys.down = true;
       state.sensor.aimMode = "keyboard";
-    } else if (event.key === "1" || event.key === "2" || event.key === "3" || event.key === "4" || event.key === "5") {
+    } else if (["1", "2", "3", "4", "5", "6"].includes(event.key)) {
       state.selectedNodeId = Number(event.key);
     } else if (event.key === "Tab") {
       event.preventDefault();
