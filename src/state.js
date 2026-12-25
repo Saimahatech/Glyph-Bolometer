@@ -218,6 +218,45 @@ export function loadLevel(state, levelNumber) {
       message: "Echoing Chambers: Connect all 3 nodes to rails and map all 3 heat sources.",
       type: "info",
     };
+  } else if (levelNumber >= 4) {
+    state.mission.useTimer = true;
+    state.mission.timeRemaining = 120;
+    state.rails = [
+      { id: "wind-nw", label: "NW Dune Rail", x1: 180, y1: 160, x2: 320, y2: 300, targetX1: 180, targetY1: 160, targetX2: 320, targetY2: 300, altX1: 160, altY1: 230, altX2: 340, altY2: 230, switched: false, switchAnim: 0, status: "idle" },
+      { id: "wind-ne", label: "NE Dune Rail", x1: 1100, y1: 160, x2: 960, y2: 300, targetX1: 1100, targetY1: 160, targetX2: 960, targetY2: 300, altX1: 1120, altY1: 230, altX2: 940, altY2: 230, switched: false, switchAnim: 0, status: "idle" },
+      { id: "wind-west-mid", label: "West Mid Rail", x1: 430, y1: 180, x2: 430, y2: 330, targetX1: 430, targetY1: 180, targetX2: 430, targetY2: 330, altX1: 370, altY1: 255, altX2: 490, altY2: 255, switched: false, switchAnim: 0, status: "idle" },
+      { id: "wind-east-mid", label: "East Mid Rail", x1: 850, y1: 180, x2: 850, y2: 330, targetX1: 850, targetY1: 180, targetX2: 850, targetY2: 330, altX1: 790, altY1: 255, altX2: 910, altY2: 255, switched: false, switchAnim: 0, status: "idle" },
+      { id: "wind-core", label: "Apex Core Rail", x1: 640, y1: 130, x2: 640, y2: 320, targetX1: 640, targetY1: 130, targetX2: 640, targetY2: 320, altX1: 540, altY1: 210, altX2: 740, altY2: 210, switched: false, switchAnim: 0, status: "idle" },
+    ];
+    state.switches = [
+      { id: "sw-nw", railId: "wind-nw", x: 180, y: 135, radius: 14 },
+      { id: "sw-ne", railId: "wind-ne", x: 1100, y: 135, radius: 14 },
+      { id: "sw-wm", railId: "wind-west-mid", x: 430, y: 155, radius: 14 },
+      { id: "sw-em", railId: "wind-east-mid", x: 850, y: 155, radius: 14 },
+      { id: "sw-core", railId: "wind-core", x: 640, y: 105, radius: 14 },
+    ];
+    state.nodes = [
+      { id: 1, label: "Solaris (+)", charge: "positive", x: 220, y: 420, radius: 22, aligned: false, railId: null, connectionStatus: "idle" },
+      { id: 2, label: "Aether (-)", charge: "negative", x: 1060, y: 420, radius: 22, aligned: false, railId: null, connectionStatus: "idle" },
+      { id: 3, label: "Zenith (◈)", charge: "neutral", x: 430, y: 430, radius: 22, aligned: false, railId: null, connectionStatus: "idle" },
+      { id: 4, label: "Pyre (✦)", charge: "radiant", x: 850, y: 430, radius: 22, aligned: false, railId: null, connectionStatus: "idle" },
+      { id: 5, label: "Umbra (◉)", charge: "void", x: 640, y: 440, radius: 22, aligned: false, railId: null, connectionStatus: "idle" },
+    ];
+    state.heatSources = [
+      { id: 1, x: 250, y: 230, radius: 30, intensity: 0.7, label: "LOW", mapped: false, progress: 0 },
+      { id: 2, x: 1030, y: 230, radius: 30, intensity: 0.85, label: "MOD", mapped: false, progress: 0 },
+      { id: 3, x: 430, y: 255, radius: 30, intensity: 1.0, label: "MOD", mapped: false, progress: 0 },
+      { id: 4, x: 850, y: 255, radius: 30, intensity: 1.2, label: "HIGH", mapped: false, progress: 0 },
+      { id: 5, x: 640, y: 170, radius: 32, intensity: 1.45, label: "MAX", mapped: false, progress: 0 },
+    ];
+    state.obstacles = [
+      { x: 350, y: 310, w: 46, h: 78, baseX: 350, vx: 45, range: 60 },
+      { x: 880, y: 310, w: 46, h: 78, baseX: 880, vx: -45, range: 60 },
+    ];
+    state.feedback = {
+      message: "Desert Wind Trials: Coordinate 5 nodes, moving sand obstacles, and wind cycles.",
+      type: "info",
+    };
   } else if (levelNumber >= 3) {
     state.mission.useTimer = true;
     state.mission.timeRemaining = 105;

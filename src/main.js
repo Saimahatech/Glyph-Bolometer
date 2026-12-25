@@ -112,6 +112,7 @@ function updateWindSimulation(dt) {
     wind.direction *= -1;
   }
 
+  const prevPhase = wind.phaseLabel;
   const stageLen = wind.gustDuration / 3;
   if (wind.gustTimer < stageLen) {
     wind.phaseLabel = "CALM";
@@ -127,9 +128,32 @@ function updateWindSimulation(dt) {
     wind.nextPhaseIn = Math.ceil(wind.gustDuration - wind.gustTimer);
   }
 
-  // Wind subtly drifts sensor aiming
+  // Temporary sensor instability during strong wind + recovery feedback
+  const isStrong = wind.phaseLabel === "STRONG";
+  gameState.bolometer.stability = isStrong ? 0.45 : 1;
+  if (prevPhase === "STRONG" && !isStrong) {
+    gameState.feedback = {
+      message: "STABILIZED: Wind subsided — sensor precision restored.",
+      type: "valid",
+    };
+  }
+
+  // Wind subtly drifts sensor aiming (and adds jitter during strong gusts)
   for (const s of sensors) {
     s.targetAngle += wind.direction * wind.strength * 0.18 * dt;
+    if (isStrong) {
+      s.angle += Math.sin(gameState.elapsedTime * 24 + s.id) * 0.012;
+    }
+  }
+
+  // Move sand obstacles
+  for (const obs of gameState.obstacles) {
+    if (obs.vx) {
+      obs.x += obs.vx * dt;
+      if (Math.abs(obs.x - obs.baseX) >= obs.range) {
+        obs.vx *= -1;
+      }
+    }
   }
 }
 

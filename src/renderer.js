@@ -226,14 +226,17 @@ function drawBolometerNodes(ctx, nodes, selectedNodeId, palette, elapsedTime) {
     const isPositive = node.charge === "positive";
     const isNegative = node.charge === "negative";
     const isNeutral = node.charge === "neutral";
+    const isRadiant = node.charge === "radiant";
     const baseColor = isPositive
       ? palette.glyphAmber
       : isNegative
       ? palette.glyphCyan
       : isNeutral
       ? "#c084fc"
-      : "#fb7185";
-    const symbol = isPositive ? "+" : isNegative ? "−" : isNeutral ? "◈" : "✦";
+      : isRadiant
+      ? "#fb7185"
+      : "#34d399";
+    const symbol = isPositive ? "+" : isNegative ? "−" : isNeutral ? "◈" : isRadiant ? "✦" : "◉";
     const isSelected = node.id === selectedNodeId;
 
     ctx.save();
