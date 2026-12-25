@@ -122,9 +122,12 @@ function updateSimulation(dt) {
     updateBolometerSystem(gameState, dt);
     if (gameState.screen === SCREEN_MODES.VICTORY) {
       const victoryTitleEl = document.getElementById("victory-title");
-      if (gameState.currentLevel === 2) {
+      if (gameState.currentLevel === 3) {
+        victoryTitleEl.textContent = "Sunken Obelisks Mastered";
+        nextLevelButtonEl.textContent = "Enter Level 4";
+      } else if (gameState.currentLevel === 2) {
         victoryTitleEl.textContent = "Echoing Chambers Mastered";
-        nextLevelButtonEl.textContent = "Enter Level 3";
+        nextLevelButtonEl.textContent = "Enter Level 3: Sunken Obelisks";
       } else {
         victoryTitleEl.textContent = "Sandstone Court Mapped";
         nextLevelButtonEl.textContent = "Enter Level 2: Echoing Chambers";

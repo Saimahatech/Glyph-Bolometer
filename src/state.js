@@ -201,10 +201,16 @@ export function loadLevel(state, levelNumber) {
     state.mission.useTimer = true;
     state.mission.timeRemaining = 105;
     state.rails = [
-      { id: "sunken-nw", label: "NW Sunken Rail", x1: 200, y1: 160, x2: 340, y2: 300, status: "idle" },
-      { id: "sunken-ne", label: "NE Sunken Rail", x1: 1080, y1: 160, x2: 940, y2: 300, status: "idle" },
-      { id: "sunken-bridge", label: "Central Bridge Rail", x1: 420, y1: 220, x2: 860, y2: 220, status: "idle" },
-      { id: "sunken-core", label: "Sunken Core Rail", x1: 640, y1: 140, x2: 640, y2: 340, status: "idle" },
+      { id: "sunken-nw", label: "NW Sunken Rail", x1: 200, y1: 160, x2: 340, y2: 300, targetX1: 200, targetY1: 160, targetX2: 340, targetY2: 300, altX1: 180, altY1: 240, altX2: 360, altY2: 240, switched: false, switchAnim: 0, status: "idle" },
+      { id: "sunken-ne", label: "NE Sunken Rail", x1: 1080, y1: 160, x2: 940, y2: 300, targetX1: 1080, targetY1: 160, targetX2: 940, targetY2: 300, altX1: 1100, altY1: 240, altX2: 920, altY2: 240, switched: false, switchAnim: 0, status: "idle" },
+      { id: "sunken-bridge", label: "Central Bridge Rail", x1: 420, y1: 220, x2: 860, y2: 220, targetX1: 420, targetY1: 220, targetX2: 860, targetY2: 220, altX1: 480, altY1: 150, altX2: 800, altY2: 290, switched: false, switchAnim: 0, status: "idle" },
+      { id: "sunken-core", label: "Sunken Core Rail", x1: 640, y1: 140, x2: 640, y2: 340, targetX1: 640, targetY1: 140, targetX2: 640, targetY2: 340, altX1: 540, altY1: 240, altX2: 740, altY2: 240, switched: false, switchAnim: 0, status: "idle" },
+    ];
+    state.switches = [
+      { id: "sw-nw", railId: "sunken-nw", x: 200, y: 135, radius: 14 },
+      { id: "sw-ne", railId: "sunken-ne", x: 1080, y: 135, radius: 14 },
+      { id: "sw-bridge", railId: "sunken-bridge", x: 420, y: 195, radius: 14 },
+      { id: "sw-core", railId: "sunken-core", x: 640, y: 115, radius: 14 },
     ];
     state.nodes = [
       { id: 1, label: "Solaris (+)", charge: "positive", x: 260, y: 420, radius: 22, aligned: false, railId: null, connectionStatus: "idle" },
