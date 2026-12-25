@@ -109,7 +109,7 @@ export function updateBolometerSystem(state, dt = 0.016) {
 
   for (let i = 0; i < nodes.length; i += 1) {
     const node = nodes[i];
-    const source = heatSources[i];
+    const source = heatSources[i % heatSources.length];
     if (!source) continue;
 
     if (node.aligned && node.connectionStatus === "valid" && state.bolometer.energy > 0) {
