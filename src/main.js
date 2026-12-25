@@ -102,6 +102,25 @@ function updateSensorAiming(dt) {
   }
 }
 
+function updateWindSimulation(dt) {
+  const { wind, sensors } = gameState;
+  if (!wind.active) return;
+
+  wind.gustTimer += dt;
+  if (wind.gustTimer >= wind.gustDuration) {
+    wind.gustTimer = 0;
+    wind.direction *= -1;
+  }
+
+  const phase = wind.gustTimer / wind.gustDuration;
+  wind.strength = 0.25 + 0.75 * Math.sin(phase * Math.PI);
+
+  // Wind subtly drifts sensor aiming
+  for (const s of sensors) {
+    s.targetAngle += wind.direction * wind.strength * 0.18 * dt;
+  }
+}
+
 function updateSimulation(dt) {
   gameState.elapsedTime += dt;
 
@@ -118,6 +137,7 @@ function updateSimulation(dt) {
         rail.switchAnim = Math.max(0, rail.switchAnim - dt * 2.5);
       }
     }
+    updateWindSimulation(dt);
     updateSensorAiming(dt);
     updateBolometerSystem(gameState, dt);
     if (gameState.screen === SCREEN_MODES.VICTORY) {
@@ -139,9 +159,10 @@ function updateSimulation(dt) {
   }
 
   const { logicalWidth, logicalHeight } = GAME_CONFIG;
+  const windDrift = gameState.wind.active ? gameState.wind.direction * gameState.wind.strength * 240 : 0;
   for (const particle of gameState.environment.ambientParticles) {
     particle.y += particle.speedY * dt;
-    particle.x += particle.driftX * dt;
+    particle.x += (particle.driftX + windDrift) * dt;
 
     if (particle.y < -10) {
       particle.y = logicalHeight + 10;

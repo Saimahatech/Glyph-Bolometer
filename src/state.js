@@ -33,6 +33,13 @@ export function createInitialState() {
       completionAnim: 0,
     },
     windActive: false,
+    wind: {
+      active: false,
+      direction: 1, // 1 = East, -1 = West
+      strength: 0,
+      gustTimer: 0,
+      gustDuration: 6,
+    },
     heatSources: [
       { id: 1, x: 280, y: 290, radius: 34, intensity: 0.7, label: "LOW", mapped: false, progress: 0 },
       { id: 2, x: 1000, y: 290, radius: 34, intensity: 1.2, label: "HIGH", mapped: false, progress: 0 },
@@ -174,6 +181,18 @@ export function loadLevel(state, levelNumber) {
   state.mission.completionAnim = 0;
   state.mission.score = 0;
   state.drag.activeNodeId = null;
+
+  if (levelNumber >= 4) {
+    state.windActive = true;
+    state.wind.active = true;
+    state.wind.direction = 1;
+    state.wind.strength = 0.45;
+    state.wind.gustTimer = 0;
+  } else {
+    state.windActive = false;
+    state.wind.active = false;
+    state.wind.strength = 0;
+  }
 
   if (levelNumber === 2) {
     state.mission.useTimer = true;

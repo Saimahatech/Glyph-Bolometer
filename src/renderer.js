@@ -26,6 +26,7 @@ export function renderCourtScene(ctx, state) {
   drawHeatDetectionMeter(ctx, state, palette);
   drawConnectionFeedback(ctx, width, state.feedback, palette);
   drawCompletionAnimation(ctx, width, height, state.mission, palette);
+  drawDesertWindEffects(ctx, width, height, state.wind, state.elapsedTime, palette);
   drawAmbientParticles(ctx, state.environment.ambientParticles, palette);
   drawVignette(ctx, width, height);
 }
@@ -435,6 +436,44 @@ function drawCompletionAnimation(ctx, width, height, mission, palette) {
   ctx.globalAlpha = Math.max(0, 1 - t);
   ctx.lineWidth = 6;
   ctx.stroke();
+  ctx.restore();
+}
+
+function drawDesertWindEffects(ctx, width, height, wind, elapsedTime, palette) {
+  if (!wind || !wind.active) return;
+
+  ctx.save();
+  const streakCount = 14;
+  ctx.strokeStyle = `rgba(217, 185, 139, ${0.08 + wind.strength * 0.18})`;
+  ctx.lineWidth = 1.5;
+
+  for (let i = 0; i < streakCount; i += 1) {
+    const y = ((i * 53 + elapsedTime * 20) % (height - 80)) + 40;
+    const speed = 260 + (i % 4) * 80;
+    const rawX = (i * 190 + elapsedTime * speed * wind.direction) % width;
+    const x = rawX < 0 ? rawX + width : rawX;
+    const len = 45 + wind.strength * 75;
+
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + len * wind.direction, y + 4);
+    ctx.stroke();
+  }
+
+  // Wind HUD pill
+  const dirLabel = wind.direction > 0 ? "EAST →" : "← WEST";
+  ctx.fillStyle = "rgba(20, 16, 13, 0.82)";
+  ctx.strokeStyle = "rgba(244, 162, 54, 0.45)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(width - 260, 92, 232, 30, 8);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = palette.glyphAmber;
+  ctx.font = "600 12px Segoe UI, sans-serif";
+  ctx.textAlign = "left";
+  ctx.fillText(`DESERT WIND: ${dirLabel} (${Math.round(wind.strength * 100)}%)`, width - 248, 111);
   ctx.restore();
 }
 

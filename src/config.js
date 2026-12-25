@@ -21,7 +21,7 @@ const LEVEL_NAMES = [
   "Monolith Court",
   "Echoing Chambers",
   "Sunken Obelisks",
-  "Court 4",
+  "Desert Wind Trials",
   "Court 5",
 ];
 
