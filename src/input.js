@@ -126,6 +126,10 @@ export function setupInput(canvas, state) {
     } else if (event.key === "r" || event.key === "R") {
       const firstRail = state.rails[0];
       if (firstRail) toggleRailSwitch(state, firstRail.id);
+    } else if (event.key === "=" || event.key === "+") {
+      state.sensor.beamLength = Math.min(640, state.sensor.beamLength + 30);
+    } else if (event.key === "-" || event.key === "_") {
+      state.sensor.beamLength = Math.max(240, state.sensor.beamLength - 30);
     }
   });
 

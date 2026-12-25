@@ -19,6 +19,7 @@ export function renderCourtScene(ctx, state) {
   drawObstacles(ctx, state.obstacles, palette);
   drawObeliskRails(ctx, state.rails, palette, state.elapsedTime);
   drawRailSwitches(ctx, state.switches, state.rails, palette);
+  drawBolometerNetworkLinks(ctx, state.nodes, state.sensor, palette);
   drawBolometerNodes(ctx, state.nodes, state.selectedNodeId, palette, state.elapsedTime);
   for (const s of state.sensors) {
     drawAimingBeam(ctx, s, palette, state.elapsedTime);
@@ -220,6 +221,22 @@ function drawRailSwitches(ctx, switches, rails, palette) {
     ctx.fillText("⇄", sw.x, sw.y + 1);
     ctx.restore();
   }
+}
+
+function drawBolometerNetworkLinks(ctx, nodes, sensor, palette) {
+  ctx.save();
+  for (const node of nodes) {
+    if (node.connectionStatus !== "valid") continue;
+    ctx.beginPath();
+    ctx.moveTo(sensor.x, sensor.y);
+    ctx.lineTo(node.x, node.y);
+    ctx.strokeStyle = "rgba(89, 208, 198, 0.22)";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 6]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  ctx.restore();
 }
 
 function drawBolometerNodes(ctx, nodes, selectedNodeId, palette, elapsedTime) {

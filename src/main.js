@@ -178,7 +178,10 @@ function updateSimulation(dt) {
     updateBolometerSystem(gameState, dt);
     if (gameState.screen === SCREEN_MODES.VICTORY) {
       const victoryTitleEl = document.getElementById("victory-title");
-      if (gameState.currentLevel === 4) {
+      if (gameState.currentLevel >= 5) {
+        victoryTitleEl.textContent = "Grand Bolometer Nexus Mastered";
+        nextLevelButtonEl.textContent = "Play Again from Level 1";
+      } else if (gameState.currentLevel === 4) {
         victoryTitleEl.textContent = "Desert Wind Trials Mastered";
         nextLevelButtonEl.textContent = "Enter Level 5";
       } else if (gameState.currentLevel === 3) {
@@ -240,7 +243,7 @@ function gameLoop(timestamp) {
 }
 
 function handleNextLevel() {
-  const next = Math.min(gameState.totalLevels, gameState.currentLevel + 1);
+  const next = gameState.currentLevel >= gameState.totalLevels ? 1 : gameState.currentLevel + 1;
   loadLevel(gameState, next);
   startGame(gameState);
   victoryScreenEl.classList.add("is-hidden");
