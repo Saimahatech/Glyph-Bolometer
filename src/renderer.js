@@ -460,20 +460,34 @@ function drawDesertWindEffects(ctx, width, height, wind, elapsedTime, palette) {
     ctx.stroke();
   }
 
-  // Wind HUD pill
+  // Wind intensity meter & warning indicator
   const dirLabel = wind.direction > 0 ? "EAST →" : "← WEST";
-  ctx.fillStyle = "rgba(20, 16, 13, 0.82)";
-  ctx.strokeStyle = "rgba(244, 162, 54, 0.45)";
+  const isStrong = wind.phaseLabel === "STRONG";
+  const isModerate = wind.phaseLabel === "MODERATE";
+  const borderCol = isStrong ? "#eb5757" : isModerate ? palette.glyphAmber : palette.glyphCyan;
+
+  ctx.fillStyle = isStrong ? "rgba(95, 22, 22, 0.86)" : "rgba(20, 16, 13, 0.84)";
+  ctx.strokeStyle = borderCol;
   ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.roundRect(width - 260, 92, 232, 30, 8);
+  ctx.roundRect(width - 260, 92, 232, 54, 8);
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = palette.glyphAmber;
-  ctx.font = "600 12px Segoe UI, sans-serif";
+  ctx.fillStyle = borderCol;
+  ctx.font = "bold 12px Segoe UI, sans-serif";
   ctx.textAlign = "left";
-  ctx.fillText(`DESERT WIND: ${dirLabel} (${Math.round(wind.strength * 100)}%)`, width - 248, 111);
+  const warnPrefix = isStrong ? "⚠ " : "";
+  ctx.fillText(`${warnPrefix}WIND: ${wind.phaseLabel} (${dirLabel})`, width - 248, 110);
+
+  ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
+  ctx.fillRect(width - 248, 118, 208, 8);
+  ctx.fillStyle = borderCol;
+  ctx.fillRect(width - 248, 118, 208 * wind.strength, 8);
+
+  ctx.fillStyle = "#c2b097";
+  ctx.font = "11px Segoe UI, sans-serif";
+  ctx.fillText(`Next shift in ${wind.nextPhaseIn}s`, width - 248, 139);
   ctx.restore();
 }
 

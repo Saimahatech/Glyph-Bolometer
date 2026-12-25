@@ -37,8 +37,10 @@ export function createInitialState() {
       active: false,
       direction: 1, // 1 = East, -1 = West
       strength: 0,
+      phaseLabel: "CALM", // "CALM" | "MODERATE" | "STRONG"
+      nextPhaseIn: 3,
       gustTimer: 0,
-      gustDuration: 6,
+      gustDuration: 9,
     },
     heatSources: [
       { id: 1, x: 280, y: 290, radius: 34, intensity: 0.7, label: "LOW", mapped: false, progress: 0 },

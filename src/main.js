@@ -112,8 +112,20 @@ function updateWindSimulation(dt) {
     wind.direction *= -1;
   }
 
-  const phase = wind.gustTimer / wind.gustDuration;
-  wind.strength = 0.25 + 0.75 * Math.sin(phase * Math.PI);
+  const stageLen = wind.gustDuration / 3;
+  if (wind.gustTimer < stageLen) {
+    wind.phaseLabel = "CALM";
+    wind.strength = 0.1;
+    wind.nextPhaseIn = Math.ceil(stageLen - wind.gustTimer);
+  } else if (wind.gustTimer < stageLen * 2) {
+    wind.phaseLabel = "MODERATE";
+    wind.strength = 0.55;
+    wind.nextPhaseIn = Math.ceil(stageLen * 2 - wind.gustTimer);
+  } else {
+    wind.phaseLabel = "STRONG";
+    wind.strength = 0.95;
+    wind.nextPhaseIn = Math.ceil(wind.gustDuration - wind.gustTimer);
+  }
 
   // Wind subtly drifts sensor aiming
   for (const s of sensors) {
