@@ -3,10 +3,14 @@ import { GAME_CONFIG } from "./config.js";
 export function renderCourtScene(ctx, state) {
   const { logicalWidth: width, logicalHeight: height, palette } = GAME_CONFIG;
 
-  drawSkyBackdrop(ctx, width, height, palette);
-  drawCourtyardFloor(ctx, width, height, palette);
-  drawMonolithPillars(ctx, width, height, palette, state.elapsedTime);
-  drawCentralGlyphChannel(ctx, width, height, palette, state.elapsedTime);
+  if (state.currentLevel === 2) {
+    drawEchoingChambersBackground(ctx, width, height, palette, state.elapsedTime);
+  } else {
+    drawSkyBackdrop(ctx, width, height, palette);
+    drawCourtyardFloor(ctx, width, height, palette);
+    drawMonolithPillars(ctx, width, height, palette, state.elapsedTime);
+    drawCentralGlyphChannel(ctx, width, height, palette, state.elapsedTime);
+  }
   drawHeatSources(ctx, state.heatSources, palette, state.elapsedTime);
   drawObeliskRails(ctx, state.rails, palette, state.elapsedTime);
   drawBolometerNodes(ctx, state.nodes, palette, state.elapsedTime);
@@ -313,6 +317,58 @@ function drawHeatDetectionMeter(ctx, thermalReading, palette) {
   ctx.fillStyle = grad;
   ctx.fillRect(x, y + 14, fillW, h);
   ctx.restore();
+}
+
+function drawEchoingChambersBackground(ctx, width, height, palette, elapsedTime) {
+  // Deep subterranean sandstone backdrop
+  ctx.fillStyle = "#120d0a";
+  ctx.fillRect(0, 0, width, height);
+
+  const pulse = 0.5 + 0.5 * Math.sin(elapsedTime * 2.1);
+
+  // Connecting corridors between the three chambers
+  ctx.fillStyle = "#1e1610";
+  ctx.fillRect(100, 230, width - 200, 120);
+  ctx.strokeStyle = "rgba(217, 185, 139, 0.22)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(100, 230, width - 200, 120);
+
+  // Three dark sandstone chambers
+  const chambers = [
+    { x: 90, y: 120, w: 260, h: 330 },
+    { x: 480, y: 100, w: 320, h: 360 },
+    { x: width - 350, y: 120, w: 260, h: 330 },
+  ];
+
+  chambers.forEach((ch, idx) => {
+    const grad = ctx.createLinearGradient(ch.x, ch.y, ch.x, ch.y + ch.h);
+    grad.addColorStop(0, "#261c14");
+    grad.addColorStop(1, "#16100c");
+    ctx.fillStyle = grad;
+    ctx.fillRect(ch.x, ch.y, ch.w, ch.h);
+
+    ctx.strokeStyle = "rgba(217, 185, 139, 0.3)";
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(ch.x, ch.y, ch.w, ch.h);
+
+    // Ancient chamber pillars
+    ctx.fillStyle = "#3a2a1d";
+    ctx.fillRect(ch.x + 18, ch.y + 24, 24, ch.h - 48);
+    ctx.fillRect(ch.x + ch.w - 42, ch.y + 24, 24, ch.h - 48);
+
+    // Glowing glyph inscriptions along chamber walls
+    ctx.strokeStyle = idx === 1
+      ? `rgba(89, 208, 198, ${0.3 + pulse * 0.35})`
+      : `rgba(244, 162, 54, ${0.3 + pulse * 0.35})`;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(ch.x + 60, ch.y + 22);
+    ctx.lineTo(ch.x + ch.w - 60, ch.y + 22);
+    ctx.stroke();
+  });
+
+  // Lower sensor dais
+  drawCentralGlyphChannel(ctx, width, height, palette, elapsedTime);
 }
 
 function drawAimingBeam(ctx, sensor, palette, elapsedTime) {

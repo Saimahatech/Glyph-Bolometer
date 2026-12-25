@@ -17,6 +17,14 @@ export const GAME_CONFIG = {
   },
 };
 
+const LEVEL_NAMES = [
+  "Monolith Court",
+  "Echoing Chambers",
+  "Court 3",
+  "Court 4",
+  "Court 5",
+];
+
 export const LEVEL_DEFINITIONS = Array.from(
   { length: GAME_CONFIG.totalLevels },
   (_, index) => {
@@ -25,7 +33,7 @@ export const LEVEL_DEFINITIONS = Array.from(
     const endPhase = startPhase + GAME_CONFIG.phasesPerLevel - 1;
     return {
       level: levelNumber,
-      name: `Court ${levelNumber}`,
+      name: LEVEL_NAMES[index] || `Court ${levelNumber}`,
       phaseRange: [startPhase, endPhase],
     };
   }

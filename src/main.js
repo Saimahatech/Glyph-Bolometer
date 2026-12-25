@@ -1,5 +1,5 @@
-import { GAME_CONFIG } from "./config.js";
-import { createInitialState, SCREEN_MODES, startGame } from "./state.js";
+import { GAME_CONFIG, LEVEL_DEFINITIONS } from "./config.js";
+import { createInitialState, loadLevel, SCREEN_MODES, startGame } from "./state.js";
 import { renderCourtScene } from "./renderer.js";
 import { setupInput } from "./input.js";
 import { updateBolometerSystem } from "./bolometer.js";
@@ -9,6 +9,7 @@ const ctx = canvas.getContext("2d");
 const startScreenEl = document.getElementById("start-screen");
 const startButtonEl = document.getElementById("start-button");
 const victoryScreenEl = document.getElementById("victory-screen");
+const nextLevelButtonEl = document.getElementById("next-level-button");
 const replayButtonEl = document.getElementById("replay-button");
 const hudLevelEl = document.getElementById("hud-level");
 const hudPhaseEl = document.getElementById("hud-phase");
@@ -82,7 +83,9 @@ function updateSimulation(dt) {
 }
 
 function syncHud() {
-  hudLevelEl.textContent = `Level ${gameState.currentLevel} / ${gameState.totalLevels}`;
+  const def = LEVEL_DEFINITIONS[gameState.currentLevel - 1];
+  const levelName = def ? ` — ${def.name}` : "";
+  hudLevelEl.textContent = `Level ${gameState.currentLevel} / ${gameState.totalLevels}${levelName}`;
   hudPhaseEl.textContent = `Phase ${gameState.currentPhase} / ${gameState.totalPhases}`;
 }
 
@@ -104,8 +107,18 @@ function gameLoop(timestamp) {
   requestAnimationFrame(gameLoop);
 }
 
+function handleNextLevel() {
+  const next = Math.min(gameState.totalLevels, gameState.currentLevel + 1);
+  loadLevel(gameState, next);
+  startGame(gameState);
+  victoryScreenEl.classList.add("is-hidden");
+  syncHud();
+}
+
 function handleReplay() {
+  const current = gameState.currentLevel;
   gameState = createInitialState();
+  loadLevel(gameState, current);
   startGame(gameState);
   victoryScreenEl.classList.add("is-hidden");
   setupInput(canvas, gameState);
@@ -113,6 +126,7 @@ function handleReplay() {
 }
 
 startButtonEl.addEventListener("click", handleStart);
+nextLevelButtonEl.addEventListener("click", handleNextLevel);
 replayButtonEl.addEventListener("click", handleReplay);
 window.addEventListener("keydown", (event) => {
   if (

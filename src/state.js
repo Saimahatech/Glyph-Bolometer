@@ -102,6 +102,52 @@ function createAmbientParticles(count) {
   }));
 }
 
+export function loadLevel(state, levelNumber) {
+  state.currentLevel = levelNumber;
+  state.currentPhase = (levelNumber - 1) * GAME_CONFIG.phasesPerLevel + 1;
+  state.bolometer.thermalReading = 0;
+  state.drag.activeNodeId = null;
+
+  if (levelNumber === 2) {
+    state.rails = [
+      { id: "chamber-west", label: "West Chamber Rail", x1: 220, y1: 180, x2: 220, y2: 380, status: "idle" },
+      { id: "chamber-center", label: "Central Chamber Rail", x1: 640, y1: 160, x2: 640, y2: 360, status: "idle" },
+      { id: "chamber-east", label: "East Chamber Rail", x1: 1060, y1: 180, x2: 1060, y2: 380, status: "idle" },
+    ];
+    state.nodes = [
+      { id: 1, label: "Solaris (+)", charge: "positive", x: 320, y: 420, radius: 22, aligned: false, railId: null, connectionStatus: "idle" },
+      { id: 2, label: "Aether (-)", charge: "negative", x: 960, y: 420, radius: 22, aligned: false, railId: null, connectionStatus: "idle" },
+    ];
+    state.heatSources = [
+      { id: 1, x: 220, y: 280, radius: 34, mapped: false, progress: 0 },
+      { id: 2, x: 640, y: 250, radius: 34, mapped: false, progress: 0 },
+      { id: 3, x: 1060, y: 280, radius: 34, mapped: false, progress: 0 },
+    ];
+    state.feedback = {
+      message: "Echoing Chambers: Connect nodes to chamber rails and map all 3 heat sources.",
+      type: "info",
+    };
+  } else {
+    state.rails = [
+      { id: "rail-west", label: "West Obelisk Rail", x1: 280, y1: 190, x2: 280, y2: 390, status: "idle" },
+      { id: "rail-center", label: "Central Obelisk Rail", x1: 640, y1: 150, x2: 640, y2: 350, status: "idle" },
+      { id: "rail-east", label: "East Obelisk Rail", x1: 1000, y1: 190, x2: 1000, y2: 390, status: "idle" },
+    ];
+    state.nodes = [
+      { id: 1, label: "Solaris (+)", charge: "positive", x: 360, y: 340, radius: 22, aligned: false, railId: null, connectionStatus: "idle" },
+      { id: 2, label: "Aether (-)", charge: "negative", x: 920, y: 340, radius: 22, aligned: false, railId: null, connectionStatus: "idle" },
+    ];
+    state.heatSources = [
+      { id: 1, x: 280, y: 290, radius: 34, mapped: false, progress: 0 },
+      { id: 2, x: 1000, y: 290, radius: 34, mapped: false, progress: 0 },
+    ];
+    state.feedback = {
+      message: "Drag radiant nodes onto obelisk rails to etch connections.",
+      type: "info",
+    };
+  }
+}
+
 export function startGame(state) {
   state.screen = SCREEN_MODES.PLAYING;
 }
