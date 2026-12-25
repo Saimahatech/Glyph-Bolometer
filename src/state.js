@@ -31,6 +31,8 @@ export function createInitialState() {
       useTimer: false,
       score: 0,
       completionAnim: 0,
+      section: 1,
+      totalSections: 1,
     },
     windActive: false,
     wind: {
@@ -186,7 +188,9 @@ export function loadLevel(state, levelNumber) {
 
   if (levelNumber >= 5) {
     state.mission.useTimer = true;
-    state.mission.timeRemaining = 150;
+    state.mission.timeRemaining = 180;
+    state.mission.section = 1;
+    state.mission.totalSections = 3;
     state.rails = [
       { id: "nexus-nw", label: "NW Nexus Rail", x1: 160, y1: 150, x2: 300, y2: 290, targetX1: 160, targetY1: 150, targetX2: 300, targetY2: 290, altX1: 140, altY1: 220, altX2: 320, altY2: 220, switched: false, switchAnim: 0, status: "idle" },
       { id: "nexus-ne", label: "NE Nexus Rail", x1: 1120, y1: 150, x2: 980, y2: 290, targetX1: 1120, targetY1: 150, targetX2: 980, targetY2: 290, altX1: 1140, altY1: 220, altX2: 960, altY2: 220, switched: false, switchAnim: 0, status: "idle" },
@@ -228,6 +232,8 @@ export function loadLevel(state, levelNumber) {
       type: "info",
     };
   } else if (levelNumber === 4) {
+    state.mission.section = 1;
+    state.mission.totalSections = 1;
     state.windActive = true;
     state.wind.active = true;
     state.wind.direction = 1;

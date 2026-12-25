@@ -141,13 +141,28 @@ export function updateBolometerSystem(state, dt = 0.016) {
   const requiresAllNodes = state.currentLevel >= 2 ? validCount === nodes.length : true;
 
   if (allMapped && requiresAllNodes) {
+    if (state.currentLevel >= 5 && state.mission.section < state.mission.totalSections) {
+      state.mission.section += 1;
+      for (const s of heatSources) {
+        s.mapped = false;
+        s.progress = 0;
+        s.intensity = Math.min(1.6, +(s.intensity + 0.15).toFixed(2));
+      }
+      state.bolometer.energy = Math.min(100, state.bolometer.energy + 30);
+      state.feedback = {
+        message: `SECTION ${state.mission.section} / ${state.mission.totalSections}: New thermal signatures detected!`,
+        type: "valid",
+      };
+      return;
+    }
+
     const timeBonus = state.mission.useTimer ? Math.round(state.mission.timeRemaining * 15) : 500;
     const energyBonus = Math.round(state.bolometer.energy * 10);
     const accuracyBonus = state.bolometer.accuracy * 10;
     state.mission.score = timeBonus + energyBonus + accuracyBonus;
     state.mission.completionAnim = 0.01;
     state.feedback = {
-      message: `MISSION COMPLETE! Score: ${state.mission.score}`,
+      message: `MISSION COMPLETE! Score: ${state.mission.score} | Accuracy: ${state.bolometer.accuracy}%`,
       type: "valid",
     };
     state.screen = "victory";

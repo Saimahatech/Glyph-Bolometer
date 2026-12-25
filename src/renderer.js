@@ -423,7 +423,8 @@ function drawHeatDetectionMeter(ctx, state, palette) {
   ctx.font = "12px Segoe UI, sans-serif";
   ctx.fillText(`Intensity: ${intensityText}  |  Accuracy: ${bolometer.accuracy}%`, x, y + 44);
   ctx.fillStyle = palette.glyphCyan;
-  ctx.fillText(`Mission Progress: ${mappedCount} / ${heatSources.length} Mapped`, x, y + 62);
+  const secText = state.mission.totalSections > 1 ? ` (Sec ${state.mission.section}/${state.mission.totalSections})` : "";
+  ctx.fillText(`Mission Progress: ${mappedCount} / ${heatSources.length} Mapped${secText}`, x, y + 62);
 
   if (state.mission.useTimer) {
     const rx = state.sensor.x * 2 - 260;
