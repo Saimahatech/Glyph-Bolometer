@@ -163,24 +163,27 @@ export function loadLevel(state, levelNumber) {
     };
   } else if (levelNumber >= 3) {
     state.mission.useTimer = true;
-    state.mission.timeRemaining = 90;
+    state.mission.timeRemaining = 105;
     state.rails = [
-      { id: "chamber-west", label: "West Chamber Rail", x1: 260, y1: 180, x2: 260, y2: 380, status: "idle" },
-      { id: "chamber-center", label: "Central Chamber Rail", x1: 640, y1: 160, x2: 640, y2: 360, status: "idle" },
-      { id: "chamber-east", label: "East Chamber Rail", x1: 1020, y1: 180, x2: 1020, y2: 380, status: "idle" },
+      { id: "sunken-nw", label: "NW Sunken Rail", x1: 200, y1: 160, x2: 340, y2: 300, status: "idle" },
+      { id: "sunken-ne", label: "NE Sunken Rail", x1: 1080, y1: 160, x2: 940, y2: 300, status: "idle" },
+      { id: "sunken-bridge", label: "Central Bridge Rail", x1: 420, y1: 220, x2: 860, y2: 220, status: "idle" },
+      { id: "sunken-core", label: "Sunken Core Rail", x1: 640, y1: 140, x2: 640, y2: 340, status: "idle" },
     ];
     state.nodes = [
-      { id: 1, label: "Solaris (+)", charge: "positive", x: 320, y: 420, radius: 22, aligned: false, railId: null, connectionStatus: "idle" },
-      { id: 2, label: "Aether (-)", charge: "negative", x: 960, y: 420, radius: 22, aligned: false, railId: null, connectionStatus: "idle" },
-      { id: 3, label: "Zenith (◈)", charge: "neutral", x: 640, y: 430, radius: 22, aligned: false, railId: null, connectionStatus: "idle" },
+      { id: 1, label: "Solaris (+)", charge: "positive", x: 260, y: 420, radius: 22, aligned: false, railId: null, connectionStatus: "idle" },
+      { id: 2, label: "Aether (-)", charge: "negative", x: 1020, y: 420, radius: 22, aligned: false, railId: null, connectionStatus: "idle" },
+      { id: 3, label: "Zenith (◈)", charge: "neutral", x: 520, y: 430, radius: 22, aligned: false, railId: null, connectionStatus: "idle" },
+      { id: 4, label: "Pyre (✦)", charge: "radiant", x: 760, y: 430, radius: 22, aligned: false, railId: null, connectionStatus: "idle" },
     ];
     state.heatSources = [
-      { id: 1, x: 260, y: 270, radius: 34, intensity: 0.75, label: "LOW", mapped: false, progress: 0 },
-      { id: 2, x: 640, y: 240, radius: 34, intensity: 1.0, label: "MOD", mapped: false, progress: 0 },
-      { id: 3, x: 1020, y: 270, radius: 34, intensity: 1.35, label: "HIGH", mapped: false, progress: 0 },
+      { id: 1, x: 270, y: 230, radius: 32, intensity: 0.7, label: "LOW", mapped: false, progress: 0 },
+      { id: 2, x: 1010, y: 230, radius: 32, intensity: 0.95, label: "MOD", mapped: false, progress: 0 },
+      { id: 3, x: 520, y: 220, radius: 32, intensity: 1.15, label: "HIGH", mapped: false, progress: 0 },
+      { id: 4, x: 640, y: 170, radius: 32, intensity: 1.4, label: "MAX", mapped: false, progress: 0 },
     ];
     state.feedback = {
-      message: `Level ${levelNumber}: Connect all 3 nodes and map the chamber heat sources.`,
+      message: "Sunken Obelisks: Connect all 4 nodes to interconnected rails and map 4 heat sources.",
       type: "info",
     };
   } else {

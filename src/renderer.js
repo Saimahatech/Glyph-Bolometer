@@ -3,7 +3,9 @@ import { GAME_CONFIG } from "./config.js";
 export function renderCourtScene(ctx, state) {
   const { logicalWidth: width, logicalHeight: height, palette } = GAME_CONFIG;
 
-  if (state.currentLevel === 2) {
+  if (state.currentLevel >= 3) {
+    drawSunkenObelisksBackground(ctx, width, height, palette, state.elapsedTime);
+  } else if (state.currentLevel === 2) {
     drawEchoingChambersBackground(ctx, width, height, palette, state.elapsedTime);
   } else {
     drawSkyBackdrop(ctx, width, height, palette);
@@ -185,12 +187,15 @@ function drawBolometerNodes(ctx, nodes, selectedNodeId, palette, elapsedTime) {
   for (const node of nodes) {
     const isPositive = node.charge === "positive";
     const isNegative = node.charge === "negative";
+    const isNeutral = node.charge === "neutral";
     const baseColor = isPositive
       ? palette.glyphAmber
       : isNegative
       ? palette.glyphCyan
-      : "#c084fc";
-    const symbol = isPositive ? "+" : isNegative ? "−" : "◈";
+      : isNeutral
+      ? "#c084fc"
+      : "#fb7185";
+    const symbol = isPositive ? "+" : isNegative ? "−" : isNeutral ? "◈" : "✦";
     const isSelected = node.id === selectedNodeId;
 
     ctx.save();
@@ -445,6 +450,52 @@ function drawEchoingChambersBackground(ctx, width, height, palette, elapsedTime)
   });
 
   // Lower sensor dais
+  drawCentralGlyphChannel(ctx, width, height, palette, elapsedTime);
+}
+
+function drawSunkenObelisksBackground(ctx, width, height, palette, elapsedTime) {
+  ctx.fillStyle = "#100c09";
+  ctx.fillRect(0, 0, width, height);
+
+  // Sunken sandstone strata
+  ctx.fillStyle = "#1c1510";
+  ctx.fillRect(0, height * 0.48, width, height * 0.52);
+
+  // Ancient rotating mechanism rings
+  ctx.save();
+  ctx.translate(width * 0.5, 230);
+  ctx.rotate(elapsedTime * 0.25);
+  ctx.strokeStyle = "rgba(217, 185, 139, 0.16)";
+  ctx.lineWidth = 4;
+  ctx.setLineDash([18, 12]);
+  ctx.beginPath();
+  ctx.arc(0, 0, 145, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  // Buried tilted obelisks
+  const obelisks = [
+    { x: 160, y: 260, w: 64, h: 220, tilt: -0.18 },
+    { x: width - 160, y: 260, w: 64, h: 220, tilt: 0.18 },
+  ];
+  for (const ob of obelisks) {
+    ctx.save();
+    ctx.translate(ob.x, ob.y);
+    ctx.rotate(ob.tilt);
+    ctx.fillStyle = "#332418";
+    ctx.fillRect(-ob.w * 0.5, -ob.h * 0.5, ob.w, ob.h);
+    ctx.strokeStyle = "rgba(217, 185, 139, 0.25)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-ob.w * 0.5, -ob.h * 0.5, ob.w, ob.h);
+    ctx.restore();
+  }
+
+  // Broken pillars
+  ctx.fillStyle = "#2b1f15";
+  ctx.fillRect(390, 310, 44, 140);
+  ctx.fillRect(width - 434, 310, 44, 140);
+
   drawCentralGlyphChannel(ctx, width, height, palette, elapsedTime);
 }
 

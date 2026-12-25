@@ -20,7 +20,7 @@ export const GAME_CONFIG = {
 const LEVEL_NAMES = [
   "Monolith Court",
   "Echoing Chambers",
-  "Court 3",
+  "Sunken Obelisks",
   "Court 4",
   "Court 5",
 ];
