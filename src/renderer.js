@@ -424,6 +424,12 @@ function drawHeatDetectionMeter(ctx, state, palette) {
     ctx.fillRect(rx + 12, y + 38, 208, 8);
     ctx.fillStyle = bolometer.energy <= 25 ? "#eb5757" : palette.glyphAmber;
     ctx.fillRect(rx + 12, y + 38, (208 * Math.max(0, bolometer.energy)) / 100, 8);
+
+    // Sensor stability meter
+    const stabPct = Math.round((bolometer.stability ?? 1) * 100);
+    ctx.fillStyle = stabPct < 60 ? "#eb5757" : palette.glyphCyan;
+    ctx.font = "11px Segoe UI, sans-serif";
+    ctx.fillText(`STABILITY: ${stabPct}%`, rx + 12, y + 60);
   }
   ctx.restore();
 }

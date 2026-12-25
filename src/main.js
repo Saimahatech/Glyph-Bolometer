@@ -178,7 +178,10 @@ function updateSimulation(dt) {
     updateBolometerSystem(gameState, dt);
     if (gameState.screen === SCREEN_MODES.VICTORY) {
       const victoryTitleEl = document.getElementById("victory-title");
-      if (gameState.currentLevel === 3) {
+      if (gameState.currentLevel === 4) {
+        victoryTitleEl.textContent = "Desert Wind Trials Mastered";
+        nextLevelButtonEl.textContent = "Enter Level 5";
+      } else if (gameState.currentLevel === 3) {
         victoryTitleEl.textContent = "Sunken Obelisks Mastered";
         nextLevelButtonEl.textContent = "Enter Level 4";
       } else if (gameState.currentLevel === 2) {
