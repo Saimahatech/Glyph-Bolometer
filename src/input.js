@@ -19,6 +19,14 @@ export function setupInput(canvas, state) {
     if (state.screen !== SCREEN_MODES.PLAYING) return;
     const pos = toLogicalCanvasCoords(canvas, event.clientX, event.clientY);
 
+    for (const sensor of state.sensors) {
+      if (Math.hypot(pos.x - sensor.x, pos.y - sensor.y) <= 30) {
+        state.selectedSensorId = sensor.id;
+        state.sensor = sensor;
+        return;
+      }
+    }
+
     for (const node of state.nodes) {
       const dx = pos.x - node.x;
       const dy = pos.y - node.y;
@@ -81,6 +89,14 @@ export function setupInput(canvas, state) {
       state.sensor.aimMode = "keyboard";
     } else if (event.key === "1" || event.key === "2" || event.key === "3" || event.key === "4") {
       state.selectedNodeId = Number(event.key);
+    } else if (event.key === "Tab") {
+      event.preventDefault();
+      const idx = state.sensors.findIndex((s) => s.id === state.selectedSensorId);
+      const next = state.sensors[(idx + 1) % state.sensors.length];
+      if (next) {
+        state.selectedSensorId = next.id;
+        state.sensor = next;
+      }
     }
   });
 

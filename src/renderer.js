@@ -14,10 +14,13 @@ export function renderCourtScene(ctx, state) {
     drawCentralGlyphChannel(ctx, width, height, palette, state.elapsedTime);
   }
   drawHeatSources(ctx, state.heatSources, palette, state.elapsedTime);
+  drawObstacles(ctx, state.obstacles, palette);
   drawObeliskRails(ctx, state.rails, palette, state.elapsedTime);
   drawBolometerNodes(ctx, state.nodes, state.selectedNodeId, palette, state.elapsedTime);
-  drawAimingBeam(ctx, state.sensor, palette, state.elapsedTime);
-  drawRadiantSensor(ctx, state.sensor, palette);
+  for (const s of state.sensors) {
+    drawAimingBeam(ctx, s, palette, state.elapsedTime);
+    drawRadiantSensor(ctx, s, s.id === state.selectedSensorId, palette);
+  }
   drawTargetingCursor(ctx, state, palette);
   drawHeatDetectionMeter(ctx, state, palette);
   drawConnectionFeedback(ctx, width, state.feedback, palette);
@@ -500,8 +503,9 @@ function drawSunkenObelisksBackground(ctx, width, height, palette, elapsedTime) 
 }
 
 function drawAimingBeam(ctx, sensor, palette, elapsedTime) {
-  const endX = sensor.x + Math.cos(sensor.angle) * sensor.beamLength;
-  const endY = sensor.y + Math.sin(sensor.angle) * sensor.beamLength;
+  const len = sensor.effectiveBeamLength ?? sensor.beamLength;
+  const endX = sensor.x + Math.cos(sensor.angle) * len;
+  const endY = sensor.y + Math.sin(sensor.angle) * len;
   const pulse = 0.75 + 0.25 * Math.sin(elapsedTime * 6);
 
   const grad = ctx.createLinearGradient(sensor.x, sensor.y, endX, endY);
@@ -520,9 +524,31 @@ function drawAimingBeam(ctx, sensor, palette, elapsedTime) {
   ctx.restore();
 }
 
-function drawRadiantSensor(ctx, sensor, palette) {
+function drawObstacles(ctx, obstacles, palette) {
+  for (const obs of obstacles) {
+    ctx.save();
+    ctx.fillStyle = "#3a2a1d";
+    ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
+    ctx.strokeStyle = palette.sandMid;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(obs.x, obs.y, obs.w, obs.h);
+    ctx.restore();
+  }
+}
+
+function drawRadiantSensor(ctx, sensor, isSelected, palette) {
   ctx.save();
   ctx.translate(sensor.x, sensor.y);
+
+  if (isSelected) {
+    ctx.beginPath();
+    ctx.arc(0, 0, 32, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(89, 208, 198, 0.55)";
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
 
   // Outer sensor ring
   ctx.beginPath();

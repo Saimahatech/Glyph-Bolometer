@@ -22,35 +22,82 @@ function lerpAngle(current, target, factor) {
   return current + diff * Math.min(1, factor);
 }
 
-function updateSensorAiming(dt) {
-  const { sensor, input } = gameState;
+function rayRectDistance(ox, oy, dx, dy, rect, maxDist) {
+  let tmin = 0;
+  let tmax = maxDist;
 
-  if (sensor.aimMode === "mouse" && input.mouse.active) {
-    sensor.targetAngle = Math.atan2(
-      input.mouse.y - sensor.y,
-      input.mouse.x - sensor.x
+  if (Math.abs(dx) < 1e-6) {
+    if (ox < rect.x || ox > rect.x + rect.w) return maxDist;
+  } else {
+    const invD = 1 / dx;
+    let t1 = (rect.x - ox) * invD;
+    let t2 = (rect.x + rect.w - ox) * invD;
+    if (t1 > t2) [t1, t2] = [t2, t1];
+    tmin = Math.max(tmin, t1);
+    tmax = Math.min(tmax, t2);
+    if (tmin > tmax) return maxDist;
+  }
+
+  if (Math.abs(dy) < 1e-6) {
+    if (oy < rect.y || oy > rect.y + rect.h) return maxDist;
+  } else {
+    const invD = 1 / dy;
+    let t1 = (rect.y - oy) * invD;
+    let t2 = (rect.y + rect.h - oy) * invD;
+    if (t1 > t2) [t1, t2] = [t2, t1];
+    tmin = Math.max(tmin, t1);
+    tmax = Math.min(tmax, t2);
+    if (tmin > tmax) return maxDist;
+  }
+
+  return tmin > 0 ? tmin : maxDist;
+}
+
+function updateSensorAiming(dt) {
+  const { input, sensors, obstacles } = gameState;
+  const activeSensor = sensors.find((s) => s.id === gameState.selectedSensorId) || gameState.sensor;
+  gameState.sensor = activeSensor;
+
+  if (activeSensor.aimMode === "mouse" && input.mouse.active) {
+    activeSensor.targetAngle = Math.atan2(
+      input.mouse.y - activeSensor.y,
+      input.mouse.x - activeSensor.x
     );
-  } else if (sensor.aimMode === "keyboard") {
+  } else if (activeSensor.aimMode === "keyboard") {
     let rotateDir = 0;
     if (input.keys.left || input.keys.up) rotateDir -= 1;
     if (input.keys.right || input.keys.down) rotateDir += 1;
-    sensor.targetAngle += rotateDir * sensor.rotationSpeed * dt;
+    activeSensor.targetAngle += rotateDir * activeSensor.rotationSpeed * dt;
   }
 
-  sensor.angle = lerpAngle(sensor.angle, sensor.targetAngle, 14 * dt);
+  for (const s of sensors) {
+    s.angle = lerpAngle(s.angle, s.targetAngle, 14 * dt);
+    const dx = Math.cos(s.angle);
+    const dy = Math.sin(s.angle);
+    let minDist = s.beamLength;
+    for (const obs of obstacles) {
+      const hitDist = rayRectDistance(s.x, s.y, dx, dy, obs, s.beamLength);
+      if (hitDist < minDist) minDist = hitDist;
+    }
+    s.effectiveBeamLength = minDist;
+  }
 
-  // Check if aiming beam points toward any bolometer node
-  const dirX = Math.cos(sensor.angle);
-  const dirY = Math.sin(sensor.angle);
+  // Check if any sensor's unblocked aiming beam points toward each bolometer node
   for (const node of gameState.nodes) {
-    const toNodeX = node.x - sensor.x;
-    const toNodeY = node.y - sensor.y;
-    const proj = toNodeX * dirX + toNodeY * dirY;
-    if (proj > 0 && proj <= sensor.beamLength) {
-      const perpDist = Math.abs(toNodeX * dirY - toNodeY * dirX);
-      node.aligned = perpDist <= node.radius;
-    } else {
-      node.aligned = false;
+    node.aligned = false;
+    for (const s of sensors) {
+      const dirX = Math.cos(s.angle);
+      const dirY = Math.sin(s.angle);
+      const toNodeX = node.x - s.x;
+      const toNodeY = node.y - s.y;
+      const proj = toNodeX * dirX + toNodeY * dirY;
+      if (proj > 0 && proj <= s.effectiveBeamLength) {
+        const perpDist = Math.abs(toNodeX * dirY - toNodeY * dirX);
+        if (perpDist <= node.radius) {
+          node.aligned = true;
+          break;
+        }
+      }
     }
   }
 }
