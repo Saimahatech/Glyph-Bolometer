@@ -12,25 +12,27 @@ function closestPointOnSegment(px, py, x1, y1, x2, y2) {
 export function updateBolometerSystem(state, dt = 0.016) {
   const { nodes, rails, drag, heatSources } = state;
 
-  // 1. Node-to-node collision separation
-  if (nodes.length >= 2) {
-    const a = nodes[0];
-    const b = nodes[1];
-    const dx = b.x - a.x;
-    const dy = b.y - a.y;
-    const dist = Math.hypot(dx, dy);
-    const minDist = a.radius + b.radius + 6;
-    if (dist < minDist && dist > 0.001) {
-      const overlap = (minDist - dist) * 0.5;
-      const nx = dx / dist;
-      const ny = dy / dist;
-      if (drag.activeNodeId !== a.id) {
-        a.x -= nx * overlap;
-        a.y -= ny * overlap;
-      }
-      if (drag.activeNodeId !== b.id) {
-        b.x += nx * overlap;
-        b.y += ny * overlap;
+  // 1. Pairwise node-to-node collision separation for all nodes
+  for (let i = 0; i < nodes.length; i += 1) {
+    for (let j = i + 1; j < nodes.length; j += 1) {
+      const a = nodes[i];
+      const b = nodes[j];
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const dist = Math.hypot(dx, dy);
+      const minDist = a.radius + b.radius + 6;
+      if (dist < minDist && dist > 0.001) {
+        const overlap = (minDist - dist) * 0.5;
+        const nx = dx / dist;
+        const ny = dy / dist;
+        if (drag.activeNodeId !== a.id) {
+          a.x -= nx * overlap;
+          a.y -= ny * overlap;
+        }
+        if (drag.activeNodeId !== b.id) {
+          b.x += nx * overlap;
+          b.y += ny * overlap;
+        }
       }
     }
   }

@@ -70,7 +70,19 @@ export function createInitialState() {
         railId: null,
         connectionStatus: "idle",
       },
+      {
+        id: 3,
+        label: "Zenith (◈)",
+        charge: "neutral",
+        x: 640,
+        y: 420,
+        radius: 22,
+        aligned: false,
+        railId: null,
+        connectionStatus: "idle",
+      },
     ],
+    selectedNodeId: 1,
     rails: [
       { id: "rail-west", label: "West Obelisk Rail", x1: 280, y1: 190, x2: 280, y2: 390, status: "idle" },
       { id: "rail-center", label: "Central Obelisk Rail", x1: 640, y1: 150, x2: 640, y2: 350, status: "idle" },
@@ -117,6 +129,7 @@ export function loadLevel(state, levelNumber) {
     state.nodes = [
       { id: 1, label: "Solaris (+)", charge: "positive", x: 320, y: 420, radius: 22, aligned: false, railId: null, connectionStatus: "idle" },
       { id: 2, label: "Aether (-)", charge: "negative", x: 960, y: 420, radius: 22, aligned: false, railId: null, connectionStatus: "idle" },
+      { id: 3, label: "Zenith (◈)", charge: "neutral", x: 640, y: 430, radius: 22, aligned: false, railId: null, connectionStatus: "idle" },
     ];
     state.heatSources = [
       { id: 1, x: 220, y: 280, radius: 34, mapped: false, progress: 0 },
@@ -136,6 +149,7 @@ export function loadLevel(state, levelNumber) {
     state.nodes = [
       { id: 1, label: "Solaris (+)", charge: "positive", x: 360, y: 340, radius: 22, aligned: false, railId: null, connectionStatus: "idle" },
       { id: 2, label: "Aether (-)", charge: "negative", x: 920, y: 340, radius: 22, aligned: false, railId: null, connectionStatus: "idle" },
+      { id: 3, label: "Zenith (◈)", charge: "neutral", x: 640, y: 420, radius: 22, aligned: false, railId: null, connectionStatus: "idle" },
     ];
     state.heatSources = [
       { id: 1, x: 280, y: 290, radius: 34, mapped: false, progress: 0 },

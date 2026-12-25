@@ -23,6 +23,7 @@ export function setupInput(canvas, state) {
       const dx = pos.x - node.x;
       const dy = pos.y - node.y;
       if (Math.hypot(dx, dy) <= node.radius + 8) {
+        state.selectedNodeId = node.id;
         state.drag.activeNodeId = node.id;
         state.drag.offsetX = dx;
         state.drag.offsetY = dy;
@@ -78,6 +79,8 @@ export function setupInput(canvas, state) {
       event.preventDefault();
       state.input.keys.down = true;
       state.sensor.aimMode = "keyboard";
+    } else if (event.key === "1" || event.key === "2" || event.key === "3") {
+      state.selectedNodeId = Number(event.key);
     }
   });
 

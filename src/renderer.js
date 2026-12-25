@@ -13,7 +13,7 @@ export function renderCourtScene(ctx, state) {
   }
   drawHeatSources(ctx, state.heatSources, palette, state.elapsedTime);
   drawObeliskRails(ctx, state.rails, palette, state.elapsedTime);
-  drawBolometerNodes(ctx, state.nodes, palette, state.elapsedTime);
+  drawBolometerNodes(ctx, state.nodes, state.selectedNodeId, palette, state.elapsedTime);
   drawAimingBeam(ctx, state.sensor, palette, state.elapsedTime);
   drawRadiantSensor(ctx, state.sensor, palette);
   drawTargetingCursor(ctx, state, palette);
@@ -179,13 +179,30 @@ function drawObeliskRails(ctx, rails, palette, elapsedTime) {
   }
 }
 
-function drawBolometerNodes(ctx, nodes, palette, elapsedTime) {
+function drawBolometerNodes(ctx, nodes, selectedNodeId, palette, elapsedTime) {
   const pulse = 0.5 + 0.5 * Math.sin(elapsedTime * 3);
   for (const node of nodes) {
     const isPositive = node.charge === "positive";
-    const baseColor = isPositive ? palette.glyphAmber : palette.glyphCyan;
+    const isNegative = node.charge === "negative";
+    const baseColor = isPositive
+      ? palette.glyphAmber
+      : isNegative
+      ? palette.glyphCyan
+      : "#c084fc";
+    const symbol = isPositive ? "+" : isNegative ? "−" : "◈";
+    const isSelected = node.id === selectedNodeId;
 
     ctx.save();
+    if (isSelected) {
+      ctx.beginPath();
+      ctx.arc(node.x, node.y, node.radius + 8, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(245, 234, 216, 0.55)";
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
     ctx.beginPath();
     ctx.arc(node.x, node.y, node.radius + (node.aligned ? 4 : 0), 0, Math.PI * 2);
     ctx.fillStyle = "rgba(28, 21, 16, 0.9)";
@@ -203,12 +220,12 @@ function drawBolometerNodes(ctx, nodes, palette, elapsedTime) {
     }
     ctx.stroke();
 
-    // Charge symbol (+ or -)
+    // Distinct charge symbol (+, −, or ◈)
     ctx.fillStyle = baseColor;
     ctx.font = "bold 16px Segoe UI, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(isPositive ? "+" : "−", node.x, node.y + 1);
+    ctx.fillText(symbol, node.x, node.y + 1);
     ctx.restore();
   }
 }
