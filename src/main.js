@@ -3,11 +3,25 @@ import { createInitialState, loadLevel, SCREEN_MODES, startGame } from "./state.
 import { renderCourtScene } from "./renderer.js";
 import { setupInput } from "./input.js";
 import { updateBolometerSystem } from "./bolometer.js";
+import { audioManager } from "./audio.js";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
 const startScreenEl = document.getElementById("start-screen");
 const startButtonEl = document.getElementById("start-button");
+const openLevelsBtn = document.getElementById("open-levels-button");
+const closeLevelsBtn = document.getElementById("close-levels-button");
+const levelSelectEl = document.getElementById("level-select-screen");
+const levelGridEl = document.getElementById("level-grid");
+const pauseScreenEl = document.getElementById("pause-screen");
+const resumeBtn = document.getElementById("resume-button");
+const pauseRestartBtn = document.getElementById("pause-restart-button");
+const pauseMenuBtn = document.getElementById("pause-menu-button");
+const loseScreenEl = document.getElementById("lose-screen");
+const loseReplayBtn = document.getElementById("lose-replay-button");
+const loseMenuBtn = document.getElementById("lose-menu-button");
+const hudAudioBtn = document.getElementById("hud-audio");
+const hudPauseBtn = document.getElementById("hud-pause");
 const victoryScreenEl = document.getElementById("victory-screen");
 const nextLevelButtonEl = document.getElementById("next-level-button");
 const replayButtonEl = document.getElementById("replay-button");
@@ -176,7 +190,15 @@ function updateSimulation(dt) {
     updateWindSimulation(dt);
     updateSensorAiming(dt);
     updateBolometerSystem(gameState, dt);
+
+    if (gameState.mission.useTimer && (gameState.mission.timeRemaining <= 0 || gameState.bolometer.energy <= 0)) {
+      gameState.screen = SCREEN_MODES.PAUSED;
+      audioManager.playLose();
+      loseScreenEl.classList.remove("is-hidden");
+    }
+
     if (gameState.screen === SCREEN_MODES.VICTORY) {
+      audioManager.playVictory();
       const victoryTitleEl = document.getElementById("victory-title");
       if (gameState.currentLevel >= 5) {
         victoryTitleEl.textContent = "Grand Bolometer Nexus Mastered";
@@ -260,9 +282,72 @@ function handleReplay() {
   syncHud();
 }
 
+function togglePause() {
+  if (gameState.screen === SCREEN_MODES.PLAYING) {
+    gameState.screen = SCREEN_MODES.PAUSED;
+    pauseScreenEl.classList.remove("is-hidden");
+  } else if (gameState.screen === SCREEN_MODES.PAUSED) {
+    gameState.screen = SCREEN_MODES.PLAYING;
+    pauseScreenEl.classList.add("is-hidden");
+  }
+}
+
+function showMainMenu() {
+  gameState = createInitialState();
+  setupInput(canvas, gameState);
+  pauseScreenEl.classList.add("is-hidden");
+  victoryScreenEl.classList.add("is-hidden");
+  loseScreenEl.classList.add("is-hidden");
+  levelSelectEl.classList.add("is-hidden");
+  startScreenEl.classList.remove("is-hidden");
+  syncHud();
+}
+
+function buildLevelSelect() {
+  levelGridEl.innerHTML = "";
+  for (const def of LEVEL_DEFINITIONS) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "level-btn";
+    btn.innerHTML = `<span>Level ${def.level}: ${def.name}</span><span>Phases ${def.phaseRange[0]}–${def.phaseRange[1]}</span>`;
+    btn.addEventListener("click", () => {
+      gameState = createInitialState();
+      loadLevel(gameState, def.level);
+      startGame(gameState);
+      setupInput(canvas, gameState);
+      levelSelectEl.classList.add("is-hidden");
+      startScreenEl.classList.add("is-hidden");
+      syncHud();
+    });
+    levelGridEl.appendChild(btn);
+  }
+}
+
 startButtonEl.addEventListener("click", handleStart);
 nextLevelButtonEl.addEventListener("click", handleNextLevel);
 replayButtonEl.addEventListener("click", handleReplay);
+openLevelsBtn.addEventListener("click", () => {
+  buildLevelSelect();
+  levelSelectEl.classList.remove("is-hidden");
+});
+closeLevelsBtn.addEventListener("click", () => levelSelectEl.classList.add("is-hidden"));
+hudPauseBtn.addEventListener("click", togglePause);
+resumeBtn.addEventListener("click", togglePause);
+pauseRestartBtn.addEventListener("click", () => {
+  pauseScreenEl.classList.add("is-hidden");
+  handleReplay();
+});
+pauseMenuBtn.addEventListener("click", showMainMenu);
+loseReplayBtn.addEventListener("click", () => {
+  loseScreenEl.classList.add("is-hidden");
+  handleReplay();
+});
+loseMenuBtn.addEventListener("click", showMainMenu);
+hudAudioBtn.addEventListener("click", () => {
+  const playing = audioManager.toggleMusic();
+  hudAudioBtn.textContent = playing ? "Music: On" : "Music: Off";
+});
+
 window.addEventListener("keydown", (event) => {
   if (
     gameState.screen === SCREEN_MODES.START &&
@@ -270,6 +355,10 @@ window.addEventListener("keydown", (event) => {
   ) {
     event.preventDefault();
     handleStart();
+  } else if (event.key === "p" || event.key === "P" || event.key === "Escape") {
+    if (gameState.screen === SCREEN_MODES.PLAYING || gameState.screen === SCREEN_MODES.PAUSED) {
+      togglePause();
+    }
   }
 });
 

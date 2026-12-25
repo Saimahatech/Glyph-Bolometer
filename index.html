@@ -17,6 +17,8 @@
         <span class="hud-pill" id="hud-level">Level 1 / 5</span>
         <span class="hud-pill" id="hud-phase">Phase 1 / 20</span>
         <span class="hud-pill hud-objective" id="hud-objective">Objective: Connect nodes &amp; aim sensor to map heat sources</span>
+        <button type="button" class="hud-btn" id="hud-audio" title="Toggle Music">Music: Off</button>
+        <button type="button" class="hud-btn" id="hud-pause" title="Pause Game (P)">Pause</button>
       </div>
     </header>
 
@@ -40,7 +42,43 @@
           <button type="button" class="btn-start" id="start-button">
             Enter Monolith Court
           </button>
-          <p class="start-hint">Press <kbd>Enter</kbd> or <kbd>Space</kbd> to begin</p>
+          <button type="button" class="btn-secondary" id="open-levels-button">
+            Select Level
+          </button>
+          <p class="start-hint">Press <kbd>Enter</kbd> or <kbd>Space</kbd> to begin • <kbd>P</kbd> Pause • <kbd>Tab</kbd> Switch Sensor</p>
+        </div>
+      </div>
+
+      <div class="start-overlay is-hidden" id="level-select-screen" role="dialog" aria-modal="true" aria-labelledby="level-select-title">
+        <div class="start-card">
+          <p class="start-eyebrow">20-PHASE PROGRESSION</p>
+          <h2 class="start-title" id="level-select-title">Select Monolith Court</h2>
+          <div class="level-grid" id="level-grid"></div>
+          <button type="button" class="btn-secondary" id="close-levels-button">Back</button>
+        </div>
+      </div>
+
+      <div class="start-overlay is-hidden" id="pause-screen" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+        <div class="start-card">
+          <p class="start-eyebrow">SIMULATION PAUSED</p>
+          <h2 class="start-title" id="pause-title">Court Suspended</h2>
+          <div class="overlay-actions">
+            <button type="button" class="btn-start" id="resume-button">Resume</button>
+            <button type="button" class="btn-secondary" id="pause-restart-button">Restart Level</button>
+            <button type="button" class="btn-secondary" id="pause-menu-button">Main Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="start-overlay is-hidden" id="lose-screen" role="dialog" aria-modal="true" aria-labelledby="lose-title">
+        <div class="start-card">
+          <p class="start-eyebrow">MISSION FAILED</p>
+          <h2 class="start-title" id="lose-title">Bolometer Depleted</h2>
+          <p class="start-subtitle" id="lose-reason">Time expired or sensor energy was exhausted.</p>
+          <div class="overlay-actions">
+            <button type="button" class="btn-start" id="lose-replay-button">Instant Restart</button>
+            <button type="button" class="btn-secondary" id="lose-menu-button">Main Menu</button>
+          </div>
         </div>
       </div>
 
