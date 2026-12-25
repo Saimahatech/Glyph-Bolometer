@@ -23,6 +23,14 @@ export function createInitialState() {
       accuracy: 100,
       aimSamples: 0,
       aimHits: 0,
+      energy: 100,
+      maxEnergy: 100,
+    },
+    mission: {
+      timeRemaining: 90,
+      useTimer: false,
+      score: 0,
+      completionAnim: 0,
     },
     windActive: false,
     heatSources: [
@@ -126,9 +134,14 @@ export function loadLevel(state, levelNumber) {
   state.bolometer.accuracy = 100;
   state.bolometer.aimSamples = 0;
   state.bolometer.aimHits = 0;
+  state.bolometer.energy = 100;
+  state.mission.completionAnim = 0;
+  state.mission.score = 0;
   state.drag.activeNodeId = null;
 
   if (levelNumber === 2) {
+    state.mission.useTimer = true;
+    state.mission.timeRemaining = 90;
     state.rails = [
       { id: "chamber-west", label: "West Chamber Rail", x1: 220, y1: 180, x2: 220, y2: 380, status: "idle" },
       { id: "chamber-center", label: "Central Chamber Rail", x1: 640, y1: 160, x2: 640, y2: 360, status: "idle" },
@@ -145,10 +158,33 @@ export function loadLevel(state, levelNumber) {
       { id: 3, x: 1060, y: 280, radius: 34, intensity: 1.3, label: "HIGH", mapped: false, progress: 0 },
     ];
     state.feedback = {
-      message: "Echoing Chambers: Connect nodes to chamber rails and map all 3 heat sources.",
+      message: "Echoing Chambers: Connect all 3 nodes to rails and map all 3 heat sources.",
+      type: "info",
+    };
+  } else if (levelNumber >= 3) {
+    state.mission.useTimer = true;
+    state.mission.timeRemaining = 90;
+    state.rails = [
+      { id: "chamber-west", label: "West Chamber Rail", x1: 260, y1: 180, x2: 260, y2: 380, status: "idle" },
+      { id: "chamber-center", label: "Central Chamber Rail", x1: 640, y1: 160, x2: 640, y2: 360, status: "idle" },
+      { id: "chamber-east", label: "East Chamber Rail", x1: 1020, y1: 180, x2: 1020, y2: 380, status: "idle" },
+    ];
+    state.nodes = [
+      { id: 1, label: "Solaris (+)", charge: "positive", x: 320, y: 420, radius: 22, aligned: false, railId: null, connectionStatus: "idle" },
+      { id: 2, label: "Aether (-)", charge: "negative", x: 960, y: 420, radius: 22, aligned: false, railId: null, connectionStatus: "idle" },
+      { id: 3, label: "Zenith (◈)", charge: "neutral", x: 640, y: 430, radius: 22, aligned: false, railId: null, connectionStatus: "idle" },
+    ];
+    state.heatSources = [
+      { id: 1, x: 260, y: 270, radius: 34, intensity: 0.75, label: "LOW", mapped: false, progress: 0 },
+      { id: 2, x: 640, y: 240, radius: 34, intensity: 1.0, label: "MOD", mapped: false, progress: 0 },
+      { id: 3, x: 1020, y: 270, radius: 34, intensity: 1.35, label: "HIGH", mapped: false, progress: 0 },
+    ];
+    state.feedback = {
+      message: `Level ${levelNumber}: Connect all 3 nodes and map the chamber heat sources.`,
       type: "info",
     };
   } else {
+    state.mission.useTimer = false;
     state.rails = [
       { id: "rail-west", label: "West Obelisk Rail", x1: 280, y1: 190, x2: 280, y2: 390, status: "idle" },
       { id: "rail-center", label: "Central Obelisk Rail", x1: 640, y1: 150, x2: 640, y2: 350, status: "idle" },

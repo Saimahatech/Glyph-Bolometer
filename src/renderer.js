@@ -19,6 +19,7 @@ export function renderCourtScene(ctx, state) {
   drawTargetingCursor(ctx, state, palette);
   drawHeatDetectionMeter(ctx, state, palette);
   drawConnectionFeedback(ctx, width, state.feedback, palette);
+  drawCompletionAnimation(ctx, width, height, state.mission, palette);
   drawAmbientParticles(ctx, state.environment.ambientParticles, palette);
   drawVignette(ctx, width, height);
 }
@@ -355,6 +356,43 @@ function drawHeatDetectionMeter(ctx, state, palette) {
   ctx.fillText(`Intensity: ${intensityText}  |  Accuracy: ${bolometer.accuracy}%`, x, y + 44);
   ctx.fillStyle = palette.glyphCyan;
   ctx.fillText(`Mission Progress: ${mappedCount} / ${heatSources.length} Mapped`, x, y + 62);
+
+  if (state.mission.useTimer) {
+    const rx = state.sensor.x * 2 - 260;
+    ctx.fillStyle = "rgba(20, 16, 13, 0.84)";
+    ctx.strokeStyle = "rgba(217, 185, 139, 0.35)";
+    ctx.beginPath();
+    ctx.roundRect(rx, y - 10, 232, 62, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = state.mission.timeRemaining <= 15 ? "#eb5757" : "#f5ead8";
+    ctx.font = "600 13px Segoe UI, sans-serif";
+    ctx.fillText(`TIME: ${Math.ceil(state.mission.timeRemaining)}s`, rx + 12, y + 10);
+
+    ctx.fillStyle = "#c2b097";
+    ctx.font = "12px Segoe UI, sans-serif";
+    ctx.fillText(`SENSOR ENERGY: ${Math.round(bolometer.energy)}%`, rx + 12, y + 30);
+
+    ctx.fillStyle = "rgba(255, 255, 255, 0.1)";
+    ctx.fillRect(rx + 12, y + 38, 208, 8);
+    ctx.fillStyle = bolometer.energy <= 25 ? "#eb5757" : palette.glyphAmber;
+    ctx.fillRect(rx + 12, y + 38, (208 * Math.max(0, bolometer.energy)) / 100, 8);
+  }
+  ctx.restore();
+}
+
+function drawCompletionAnimation(ctx, width, height, mission, palette) {
+  if (!mission || mission.completionAnim <= 0) return;
+  const t = Math.min(1, mission.completionAnim);
+  const radius = t * width * 0.65;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(width * 0.5, height * 0.5, radius, 0, Math.PI * 2);
+  ctx.strokeStyle = palette.glyphCyan;
+  ctx.globalAlpha = Math.max(0, 1 - t);
+  ctx.lineWidth = 6;
+  ctx.stroke();
   ctx.restore();
 }
 

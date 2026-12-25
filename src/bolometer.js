@@ -100,12 +100,19 @@ export function updateBolometerSystem(state, dt = 0.016) {
   let activeIntensity = 0;
   let anyAligned = false;
 
+  if (state.mission.useTimer) {
+    state.mission.timeRemaining = Math.max(0, state.mission.timeRemaining - dt);
+    if (state.bolometer.energy > 0) {
+      state.bolometer.energy = Math.max(0, state.bolometer.energy - dt * 1.4);
+    }
+  }
+
   for (let i = 0; i < nodes.length; i += 1) {
     const node = nodes[i];
     const source = heatSources[i];
     if (!source) continue;
 
-    if (node.aligned && node.connectionStatus === "valid") {
+    if (node.aligned && node.connectionStatus === "valid" && state.bolometer.energy > 0) {
       anyAligned = true;
       activeIntensity = Math.max(activeIntensity, source.intensity || 1);
       if (!source.mapped) {
@@ -113,6 +120,7 @@ export function updateBolometerSystem(state, dt = 0.016) {
         source.progress = Math.min(1, source.progress + dt * rate);
         if (source.progress >= 1) {
           source.mapped = true;
+          state.bolometer.energy = Math.min(100, state.bolometer.energy + 12);
         }
       }
     }
@@ -130,13 +138,24 @@ export function updateBolometerSystem(state, dt = 0.016) {
   const totalProgress = heatSources.reduce((sum, s) => sum + s.progress, 0);
   state.bolometer.thermalReading = Math.round((totalProgress / heatSources.length) * 100);
   const allMapped = heatSources.every((s) => s.mapped);
+  const requiresAllNodes = state.currentLevel >= 2 ? validCount === nodes.length : true;
 
-  if (allMapped) {
+  if (allMapped && requiresAllNodes) {
+    const timeBonus = state.mission.useTimer ? Math.round(state.mission.timeRemaining * 15) : 500;
+    const energyBonus = Math.round(state.bolometer.energy * 10);
+    const accuracyBonus = state.bolometer.accuracy * 10;
+    state.mission.score = timeBonus + energyBonus + accuracyBonus;
+    state.mission.completionAnim = 0.01;
     state.feedback = {
-      message: "MISSION COMPLETE: All hidden heat sources mapped!",
+      message: `MISSION COMPLETE! Score: ${state.mission.score}`,
       type: "valid",
     };
     state.screen = "victory";
+  } else if (state.mission.useTimer && (state.mission.timeRemaining <= 0 || state.bolometer.energy <= 0)) {
+    state.feedback = {
+      message: state.bolometer.energy <= 0 ? "SENSOR ENERGY DEPLETED — Try again!" : "TIME EXPIRED — Try again!",
+      type: "invalid",
+    };
   } else if (hasInvalid) {
     state.feedback = {
       message: "INVALID: Identically charged nodes cannot occupy or touch the same rail!",

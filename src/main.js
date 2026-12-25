@@ -62,8 +62,18 @@ function updateSimulation(dt) {
     updateSensorAiming(dt);
     updateBolometerSystem(gameState, dt);
     if (gameState.screen === SCREEN_MODES.VICTORY) {
+      const victoryTitleEl = document.getElementById("victory-title");
+      if (gameState.currentLevel === 2) {
+        victoryTitleEl.textContent = "Echoing Chambers Mastered";
+        nextLevelButtonEl.textContent = "Enter Level 3";
+      } else {
+        victoryTitleEl.textContent = "Sandstone Court Mapped";
+        nextLevelButtonEl.textContent = "Enter Level 2: Echoing Chambers";
+      }
       victoryScreenEl.classList.remove("is-hidden");
     }
+  } else if (gameState.screen === SCREEN_MODES.VICTORY && gameState.mission.completionAnim > 0) {
+    gameState.mission.completionAnim = Math.min(1, gameState.mission.completionAnim + dt * 0.9);
   }
 
   const { logicalWidth, logicalHeight } = GAME_CONFIG;
