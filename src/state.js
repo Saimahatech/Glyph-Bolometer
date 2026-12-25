@@ -127,9 +127,14 @@ export function createInitialState() {
     ],
     selectedNodeId: 1,
     rails: [
-      { id: "rail-west", label: "West Obelisk Rail", x1: 280, y1: 190, x2: 280, y2: 390, status: "idle" },
-      { id: "rail-center", label: "Central Obelisk Rail", x1: 640, y1: 150, x2: 640, y2: 350, status: "idle" },
-      { id: "rail-east", label: "East Obelisk Rail", x1: 1000, y1: 190, x2: 1000, y2: 390, status: "idle" },
+      { id: "rail-west", label: "West Obelisk Rail", x1: 280, y1: 190, x2: 280, y2: 390, targetX1: 280, targetY1: 190, targetX2: 280, targetY2: 390, altX1: 220, altY1: 220, altX2: 360, altY2: 360, switched: false, switchAnim: 0, status: "idle" },
+      { id: "rail-center", label: "Central Obelisk Rail", x1: 640, y1: 150, x2: 640, y2: 350, targetX1: 640, targetY1: 150, targetX2: 640, targetY2: 350, altX1: 520, altY1: 250, altX2: 760, altY2: 250, switched: false, switchAnim: 0, status: "idle" },
+      { id: "rail-east", label: "East Obelisk Rail", x1: 1000, y1: 190, x2: 1000, y2: 390, targetX1: 1000, targetY1: 190, targetX2: 1000, targetY2: 390, altX1: 1060, altY1: 220, altX2: 920, altY2: 360, switched: false, switchAnim: 0, status: "idle" },
+    ],
+    switches: [
+      { id: "sw-west", railId: "rail-west", x: 280, y: 165, radius: 14 },
+      { id: "sw-center", railId: "rail-center", x: 640, y: 125, radius: 14 },
+      { id: "sw-east", railId: "rail-east", x: 1000, y: 165, radius: 14 },
     ],
     drag: {
       activeNodeId: null,

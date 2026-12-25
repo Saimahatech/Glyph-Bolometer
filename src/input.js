@@ -14,10 +14,36 @@ export function toLogicalCanvasCoords(canvas, clientX, clientY) {
   };
 }
 
+function toggleRailSwitch(state, railId) {
+  const rail = state.rails.find((r) => r.id === railId);
+  if (!rail || rail.altX1 === undefined) return;
+
+  if (rail.baseX1 === undefined) {
+    rail.baseX1 = rail.x1;
+    rail.baseY1 = rail.y1;
+    rail.baseX2 = rail.x2;
+    rail.baseY2 = rail.y2;
+  }
+
+  rail.switched = !rail.switched;
+  rail.switchAnim = 1;
+  rail.targetX1 = rail.switched ? rail.altX1 : rail.baseX1;
+  rail.targetY1 = rail.switched ? rail.altY1 : rail.baseY1;
+  rail.targetX2 = rail.switched ? rail.altX2 : rail.baseX2;
+  rail.targetY2 = rail.switched ? rail.altY2 : rail.baseY2;
+}
+
 export function setupInput(canvas, state) {
   canvas.addEventListener("mousedown", (event) => {
     if (state.screen !== SCREEN_MODES.PLAYING) return;
     const pos = toLogicalCanvasCoords(canvas, event.clientX, event.clientY);
+
+    for (const sw of state.switches || []) {
+      if (Math.hypot(pos.x - sw.x, pos.y - sw.y) <= sw.radius + 6) {
+        toggleRailSwitch(state, sw.railId);
+        return;
+      }
+    }
 
     for (const sensor of state.sensors) {
       if (Math.hypot(pos.x - sensor.x, pos.y - sensor.y) <= 30) {
@@ -97,6 +123,9 @@ export function setupInput(canvas, state) {
         state.selectedSensorId = next.id;
         state.sensor = next;
       }
+    } else if (event.key === "r" || event.key === "R") {
+      const firstRail = state.rails[0];
+      if (firstRail) toggleRailSwitch(state, firstRail.id);
     }
   });
 

@@ -16,6 +16,7 @@ export function renderCourtScene(ctx, state) {
   drawHeatSources(ctx, state.heatSources, palette, state.elapsedTime);
   drawObstacles(ctx, state.obstacles, palette);
   drawObeliskRails(ctx, state.rails, palette, state.elapsedTime);
+  drawRailSwitches(ctx, state.switches, state.rails, palette);
   drawBolometerNodes(ctx, state.nodes, state.selectedNodeId, palette, state.elapsedTime);
   for (const s of state.sensors) {
     drawAimingBeam(ctx, s, palette, state.elapsedTime);
@@ -181,6 +182,39 @@ function drawObeliskRails(ctx, rails, palette, elapsedTime) {
     ctx.arc(rail.x1, rail.y1, 5, 0, Math.PI * 2);
     ctx.arc(rail.x2, rail.y2, 5, 0, Math.PI * 2);
     ctx.fill();
+    ctx.restore();
+  }
+}
+
+function drawRailSwitches(ctx, switches, rails, palette) {
+  if (!switches) return;
+  for (const sw of switches) {
+    const rail = rails.find((r) => r.id === sw.railId);
+    const isSwitched = rail?.switched;
+    const anim = rail?.switchAnim || 0;
+
+    ctx.save();
+    if (anim > 0) {
+      ctx.beginPath();
+      ctx.arc(sw.x, sw.y, sw.radius + (1 - anim) * 18, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(89, 208, 198, ${anim})`;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    ctx.beginPath();
+    ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+    ctx.fillStyle = isSwitched ? palette.glyphCyan : "#2b1f15";
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = palette.glyphAmber;
+    ctx.stroke();
+
+    ctx.fillStyle = isSwitched ? "#14100d" : palette.sandLight;
+    ctx.font = "bold 11px Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("⇄", sw.x, sw.y + 1);
     ctx.restore();
   }
 }

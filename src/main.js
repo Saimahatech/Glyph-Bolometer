@@ -106,6 +106,18 @@ function updateSimulation(dt) {
   gameState.elapsedTime += dt;
 
   if (gameState.screen === SCREEN_MODES.PLAYING) {
+    for (const rail of gameState.rails) {
+      if (rail.targetX1 !== undefined) {
+        const speed = 10 * dt;
+        rail.x1 += (rail.targetX1 - rail.x1) * speed;
+        rail.y1 += (rail.targetY1 - rail.y1) * speed;
+        rail.x2 += (rail.targetX2 - rail.x2) * speed;
+        rail.y2 += (rail.targetY2 - rail.y2) * speed;
+      }
+      if (rail.switchAnim > 0) {
+        rail.switchAnim = Math.max(0, rail.switchAnim - dt * 2.5);
+      }
+    }
     updateSensorAiming(dt);
     updateBolometerSystem(gameState, dt);
     if (gameState.screen === SCREEN_MODES.VICTORY) {
