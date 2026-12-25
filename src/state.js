@@ -19,11 +19,15 @@ export function createInitialState() {
       thermalReading: 0,
       targetReading: 100,
       stability: 1,
+      activeIntensity: 0,
+      accuracy: 100,
+      aimSamples: 0,
+      aimHits: 0,
     },
     windActive: false,
     heatSources: [
-      { id: 1, x: 280, y: 290, radius: 34, mapped: false, progress: 0 },
-      { id: 2, x: 1000, y: 290, radius: 34, mapped: false, progress: 0 },
+      { id: 1, x: 280, y: 290, radius: 34, intensity: 0.7, label: "LOW", mapped: false, progress: 0 },
+      { id: 2, x: 1000, y: 290, radius: 34, intensity: 1.2, label: "HIGH", mapped: false, progress: 0 },
     ],
     sensor: {
       x: GAME_CONFIG.logicalWidth * 0.5,
@@ -118,6 +122,10 @@ export function loadLevel(state, levelNumber) {
   state.currentLevel = levelNumber;
   state.currentPhase = (levelNumber - 1) * GAME_CONFIG.phasesPerLevel + 1;
   state.bolometer.thermalReading = 0;
+  state.bolometer.activeIntensity = 0;
+  state.bolometer.accuracy = 100;
+  state.bolometer.aimSamples = 0;
+  state.bolometer.aimHits = 0;
   state.drag.activeNodeId = null;
 
   if (levelNumber === 2) {
@@ -132,9 +140,9 @@ export function loadLevel(state, levelNumber) {
       { id: 3, label: "Zenith (◈)", charge: "neutral", x: 640, y: 430, radius: 22, aligned: false, railId: null, connectionStatus: "idle" },
     ];
     state.heatSources = [
-      { id: 1, x: 220, y: 280, radius: 34, mapped: false, progress: 0 },
-      { id: 2, x: 640, y: 250, radius: 34, mapped: false, progress: 0 },
-      { id: 3, x: 1060, y: 280, radius: 34, mapped: false, progress: 0 },
+      { id: 1, x: 220, y: 280, radius: 34, intensity: 0.65, label: "LOW", mapped: false, progress: 0 },
+      { id: 2, x: 640, y: 250, radius: 34, intensity: 0.95, label: "MOD", mapped: false, progress: 0 },
+      { id: 3, x: 1060, y: 280, radius: 34, intensity: 1.3, label: "HIGH", mapped: false, progress: 0 },
     ];
     state.feedback = {
       message: "Echoing Chambers: Connect nodes to chamber rails and map all 3 heat sources.",
@@ -152,8 +160,8 @@ export function loadLevel(state, levelNumber) {
       { id: 3, label: "Zenith (◈)", charge: "neutral", x: 640, y: 420, radius: 22, aligned: false, railId: null, connectionStatus: "idle" },
     ];
     state.heatSources = [
-      { id: 1, x: 280, y: 290, radius: 34, mapped: false, progress: 0 },
-      { id: 2, x: 1000, y: 290, radius: 34, mapped: false, progress: 0 },
+      { id: 1, x: 280, y: 290, radius: 34, intensity: 0.7, label: "LOW", mapped: false, progress: 0 },
+      { id: 2, x: 1000, y: 290, radius: 34, intensity: 1.2, label: "HIGH", mapped: false, progress: 0 },
     ];
     state.feedback = {
       message: "Drag radiant nodes onto obelisk rails to etch connections.",

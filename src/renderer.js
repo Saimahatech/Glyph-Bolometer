@@ -17,7 +17,7 @@ export function renderCourtScene(ctx, state) {
   drawAimingBeam(ctx, state.sensor, palette, state.elapsedTime);
   drawRadiantSensor(ctx, state.sensor, palette);
   drawTargetingCursor(ctx, state, palette);
-  drawHeatDetectionMeter(ctx, state.bolometer.thermalReading, palette);
+  drawHeatDetectionMeter(ctx, state, palette);
   drawConnectionFeedback(ctx, width, state.feedback, palette);
   drawAmbientParticles(ctx, state.environment.ambientParticles, palette);
   drawVignette(ctx, width, height);
@@ -272,67 +272,89 @@ function drawConnectionFeedback(ctx, width, feedback, palette) {
 function drawHeatSources(ctx, heatSources, palette, elapsedTime) {
   const pulse = 0.5 + 0.5 * Math.sin(elapsedTime * 4);
   for (const source of heatSources) {
-    if (source.progress <= 0) continue;
-
     ctx.save();
-    const alpha = Math.min(1, source.progress);
-    const grad = ctx.createRadialGradient(
-      source.x,
-      source.y,
-      4,
-      source.x,
-      source.y,
-      source.radius + 12
-    );
-    grad.addColorStop(0, `rgba(244, 162, 54, ${0.75 * alpha})`);
-    grad.addColorStop(0.6, `rgba(235, 87, 87, ${0.35 * alpha})`);
-    grad.addColorStop(1, "rgba(235, 87, 87, 0)");
+    if (!source.mapped) {
+      // Undiscovered heat source: faint thermal shimmer when probed
+      const shimmerAlpha = source.progress > 0 ? 0.15 + source.progress * 0.45 : 0.06 + pulse * 0.05;
+      ctx.beginPath();
+      ctx.arc(source.x, source.y, source.radius * (0.7 + pulse * 0.15), 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(244, 162, 54, ${shimmerAlpha})`;
+      ctx.setLineDash([4, 6]);
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.setLineDash([]);
+    } else {
+      // Successfully detected heat source: bright radial core + intensity badge
+      const grad = ctx.createRadialGradient(
+        source.x,
+        source.y,
+        4,
+        source.x,
+        source.y,
+        source.radius + 14
+      );
+      grad.addColorStop(0, "rgba(244, 162, 54, 0.85)");
+      grad.addColorStop(0.6, "rgba(235, 87, 87, 0.42)");
+      grad.addColorStop(1, "rgba(235, 87, 87, 0)");
 
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.arc(source.x, source.y, source.radius + 12, 0, Math.PI * 2);
-    ctx.fill();
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(source.x, source.y, source.radius + 14, 0, Math.PI * 2);
+      ctx.fill();
 
-    if (source.mapped) {
       ctx.beginPath();
       ctx.arc(source.x, source.y, source.radius + pulse * 4, 0, Math.PI * 2);
       ctx.strokeStyle = palette.glyphAmber;
       ctx.lineWidth = 2;
       ctx.stroke();
+
+      ctx.fillStyle = "#f5ead8";
+      ctx.font = "bold 11px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(source.label || "HEAT", source.x, source.y - source.radius - 10);
     }
     ctx.restore();
   }
 }
 
-function drawHeatDetectionMeter(ctx, thermalReading, palette) {
+function drawHeatDetectionMeter(ctx, state, palette) {
+  const { bolometer, heatSources } = state;
+  const mappedCount = heatSources.filter((s) => s.mapped).length;
   const x = 28;
   const y = 24;
-  const w = 210;
-  const h = 14;
+  const w = 230;
+  const h = 12;
 
   ctx.save();
-  ctx.fillStyle = "rgba(20, 16, 13, 0.8)";
+  ctx.fillStyle = "rgba(20, 16, 13, 0.84)";
   ctx.strokeStyle = "rgba(217, 185, 139, 0.35)";
   ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.roundRect(x - 10, y - 10, w + 20, 48, 8);
+  ctx.roundRect(x - 10, y - 10, w + 20, 82, 8);
   ctx.fill();
   ctx.stroke();
 
   ctx.fillStyle = "#f5ead8";
   ctx.font = "600 12px Segoe UI, sans-serif";
   ctx.textAlign = "left";
-  ctx.fillText(`HEAT DETECTION: ${thermalReading}%`, x, y + 6);
+  ctx.fillText(`HEAT DETECTION: ${bolometer.thermalReading}%`, x, y + 6);
 
   ctx.fillStyle = "rgba(255, 255, 255, 0.1)";
-  ctx.fillRect(x, y + 14, w, h);
+  ctx.fillRect(x, y + 13, w, h);
 
-  const fillW = (w * Math.max(0, Math.min(100, thermalReading))) / 100;
+  const fillW = (w * Math.max(0, Math.min(100, bolometer.thermalReading))) / 100;
   const grad = ctx.createLinearGradient(x, 0, x + w, 0);
   grad.addColorStop(0, palette.glyphAmber);
   grad.addColorStop(1, palette.glyphCyan);
   ctx.fillStyle = grad;
-  ctx.fillRect(x, y + 14, fillW, h);
+  ctx.fillRect(x, y + 13, fillW, h);
+
+  const intensityText = bolometer.activeIntensity > 0 ? `${bolometer.activeIntensity.toFixed(2)}x` : "—";
+  ctx.fillStyle = "#c2b097";
+  ctx.font = "12px Segoe UI, sans-serif";
+  ctx.fillText(`Intensity: ${intensityText}  |  Accuracy: ${bolometer.accuracy}%`, x, y + 44);
+  ctx.fillStyle = palette.glyphCyan;
+  ctx.fillText(`Mission Progress: ${mappedCount} / ${heatSources.length} Mapped`, x, y + 62);
   ctx.restore();
 }
 

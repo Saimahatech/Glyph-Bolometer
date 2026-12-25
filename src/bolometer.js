@@ -97,17 +97,34 @@ export function updateBolometerSystem(state, dt = 0.016) {
   }
 
   // 3. Map hidden heat sources when sensor aims at connected bolometer nodes
+  let activeIntensity = 0;
+  let anyAligned = false;
+
   for (let i = 0; i < nodes.length; i += 1) {
     const node = nodes[i];
     const source = heatSources[i];
-    if (!source || source.mapped) continue;
+    if (!source) continue;
 
     if (node.aligned && node.connectionStatus === "valid") {
-      source.progress = Math.min(1, source.progress + dt * 0.85);
-      if (source.progress >= 1) {
-        source.mapped = true;
+      anyAligned = true;
+      activeIntensity = Math.max(activeIntensity, source.intensity || 1);
+      if (!source.mapped) {
+        const rate = 0.75 * (source.intensity || 1);
+        source.progress = Math.min(1, source.progress + dt * rate);
+        if (source.progress >= 1) {
+          source.mapped = true;
+        }
       }
     }
+  }
+
+  state.bolometer.activeIntensity = activeIntensity;
+  if (validCount > 0) {
+    state.bolometer.aimSamples += 1;
+    if (anyAligned) state.bolometer.aimHits += 1;
+    state.bolometer.accuracy = Math.round(
+      (state.bolometer.aimHits / Math.max(1, state.bolometer.aimSamples)) * 100
+    );
   }
 
   const totalProgress = heatSources.reduce((sum, s) => sum + s.progress, 0);
